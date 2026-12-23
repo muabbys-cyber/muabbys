@@ -287,6 +287,8 @@ export default function App() {
           qty,
           unit_price,
           image_url: product.image_url,
+          is_preorder: Boolean(product.is_preorder),
+          preorder_eta: product.preorder_eta || 'Ready in 5–7 days',
         },
       ];
     });
@@ -297,10 +299,11 @@ export default function App() {
       startRect,
     });
 
+    const preLabel = product.is_preorder ? 'Pre-Order: ' : '';
     showToast(
       isWholesale
-        ? `Packed ${qty}-pair wholesale set of ${product.name}`
-        : `Packed ${product.name} (EU ${size}) in shoebox`
+        ? `${preLabel}Packed ${qty}-pair wholesale set of ${product.name}`
+        : `${preLabel}Packed ${product.name} (EU ${size}) in shoebox`
     );
   };
 

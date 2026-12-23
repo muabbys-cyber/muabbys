@@ -13,8 +13,9 @@ export function buildOrderWhatsAppUrl(settings, order) {
     '',
     ...order.items.map((it, idx) => {
       const modeTag = it.mode === 'wholesale' ? `Wholesale Pack` : `Retail`;
+      const preTag = it.is_preorder ? `PRE-ORDER (${it.preorder_eta || '5–7 days'}) · ` : '';
       const sizeStr = it.sizeBreakdown ? `Sizes: ${it.sizeBreakdown}` : `EU ${it.size}`;
-      return `${idx + 1}. ${it.name} [${modeTag} · ${sizeStr}] — ${it.qty} pair(s) × GHS ${it.unit_price} = GHS ${it.line_total}`;
+      return `${idx + 1}. ${it.name} [${preTag}${modeTag} · ${sizeStr}] — ${it.qty} pair(s) × GHS ${it.unit_price} = GHS ${it.line_total}`;
     }),
     '',
     `Subtotal: GHS ${order.subtotal}`,
@@ -37,10 +38,17 @@ export function buildOrderWhatsAppUrl(settings, order) {
 export function buildQuickProductWhatsAppUrl(settings, product, mode, size) {
   const phone = cleanWhatsAppNumber(settings?.whatsapp_number);
   const price = mode === 'wholesale' ? product.wholesale_price : product.retail_price;
+  const preNote = product.is_preorder
+    ? ` (PRE-ORDER · ${product.preorder_eta || 'Ready in 5–7 days'})`
+    : '';
   const msg =
     mode === 'wholesale'
-      ? `Hello ${settings?.store_name || "Muabby's Collection"}, I want to order a Wholesale Pack (${product.wholesale_moq}+ pairs) of *${product.name}* (${product.category}) at GHS ${price}/pair. Please share availability.`
-      : `Hello ${settings?.store_name || "Muabby's Collection"}, I would like to order *${product.name}* (${product.category}), Size EU ${size} at GHS ${price}. Is it available?`;
+      ? `Hello ${settings?.store_name || "Muabby's Collection"}, I want to ${
+          product.is_preorder ? 'pre-order' : 'order'
+        } a Wholesale Pack (${product.wholesale_moq}+ pairs) of *${product.name}*${preNote} at GHS ${price}/pair. Please share details.`
+      : `Hello ${settings?.store_name || "Muabby's Collection"}, I would like to ${
+          product.is_preorder ? 'pre-order' : 'order'
+        } *${product.name}*${preNote}, Size EU ${size} at GHS ${price}.`;
   const text = encodeURIComponent(msg);
   return phone && phone !== '233000000000'
     ? `https://wa.me/${phone}?text=${text}`

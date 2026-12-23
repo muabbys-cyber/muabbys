@@ -48,9 +48,11 @@ export function openPrintableProforma({
         <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;">
           <div style="font-weight:700;color:#0B2E52;">${escapeHtml(it.name)}</div>
           <div style="font-size:11px;color:#64748b;margin-top:2px;">${escapeHtml(
-            it.mode === 'wholesale'
-              ? `Wholesale Pack · ${it.sizeBreakdown || 'Mixed EU 40–45'}`
-              : `Retail · Size EU ${it.size || 42}`
+            `${it.is_preorder ? `PRE-ORDER (${it.preorder_eta || '5–7 days'}) · ` : ''}${
+              it.mode === 'wholesale'
+                ? `Wholesale Pack · ${it.sizeBreakdown || 'Mixed EU 40–45'}`
+                : `Retail · Size EU ${it.size || 42}`
+            }`
           )}</div>
         </td>
         <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:600;">${Number(it.qty)}</td>

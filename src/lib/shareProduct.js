@@ -17,14 +17,21 @@ export function buildProductShareText(product, settings) {
   const sizes = (product.sizes || [40, 41, 42, 43, 44, 45]).join(', ');
   const url = getProductShareUrl(product);
 
+  const preLine = product.is_preorder
+    ? `PRE-ORDER · ${product.preorder_eta || 'Ready in 5–7 days'}`
+    : null;
+
   return [
     `*${product.name}* — ${storeName}`,
+    preLine,
     `Retail: GHS ${product.retail_price} | Wholesale (${product.wholesale_moq || 6}+ pairs): GHS ${product.wholesale_price}/pair`,
     `Sizes: EU ${sizes}`,
     `Order via WhatsApp: ${phoneDisplay}`,
     '',
     `View & order here: ${url}`,
-  ].join('\n');
+  ]
+    .filter((x) => x !== null)
+    .join('\n');
 }
 
 /**
@@ -123,12 +130,18 @@ async function renderStatusPosterFile(product, settings) {
     // Fallback if external image CORS blocks canvas
   }
 
-  // Category pill
-  ctx.fillStyle = '#2B9FD9';
-  ctx.fillRect(64, 962, 260, 44);
-  ctx.fillStyle = '#FFFFFF';
+  // Category pill (or Yellow Pre-Order pill)
+  ctx.fillStyle = product.is_preorder ? '#FFD400' : '#2B9FD9';
+  ctx.fillRect(64, 962, product.is_preorder ? 390 : 260, 44);
+  ctx.fillStyle = product.is_preorder ? '#0B2E52' : '#FFFFFF';
   ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(String(product.category || 'FOOTWEAR').toUpperCase(), 84, 991);
+  ctx.fillText(
+    product.is_preorder
+      ? `PRE-ORDER · ${String(product.preorder_eta || '5–7 DAYS').toUpperCase()}`
+      : String(product.category || 'FOOTWEAR').toUpperCase(),
+    84,
+    991
+  );
 
   // Product Name
   ctx.fillStyle = '#0B2E52';

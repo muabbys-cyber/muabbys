@@ -464,9 +464,31 @@ export default function BoutiqueShoeRack({
                 <div className="p-3.5 sm:p-5 flex flex-col gap-2.5 sm:gap-3.5">
                   {/* Live Stock, Color & Save-to-Rack Bar */}
                   <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.14em]">
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>{activeProduct.in_stock ? 'In Stock · Fast Delivery' : 'Out of Stock'}</span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 ${
+                        activeProduct.is_preorder
+                          ? 'text-[#0B2E52] bg-[#FFD400] px-2 py-0.5'
+                          : activeProduct.in_stock
+                          ? 'text-emerald-700'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          activeProduct.is_preorder
+                            ? 'bg-[#0B2E52]'
+                            : activeProduct.in_stock
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-400'
+                        }`}
+                      />
+                      <span>
+                        {activeProduct.is_preorder
+                          ? `Pre-Order · ${activeProduct.preorder_eta || 'Ready in 5–7 days'}`
+                          : activeProduct.in_stock
+                          ? 'In Stock · Fast Delivery'
+                          : 'Out of Stock'}
+                      </span>
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-400">{activeProduct.color}</span>
@@ -630,21 +652,27 @@ export default function BoutiqueShoeRack({
                   <div className="grid grid-cols-12 gap-1.5 pt-0.5">
                     <button
                       type="button"
-                      disabled={!activeProduct.in_stock}
+                      disabled={!activeProduct.in_stock && !activeProduct.is_preorder}
                       onClick={() => {
                         const sourceEl = itemRefs.current[activeProduct.slug] || benchImgRef.current;
                         const rect = sourceEl?.getBoundingClientRect();
                         onAddToBag(activeProduct, pricingMode, selectedSize, null, rect);
                       }}
-                      className={`col-span-7 py-3 text-white text-xs font-semibold uppercase tracking-[0.11em] inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] disabled:opacity-40 cursor-pointer ${
-                        pricingMode === 'wholesale'
-                          ? 'bg-[#EF232A] hover:bg-[#D1171E]'
-                          : 'bg-[#2B9FD9] hover:bg-[#1B86BC]'
+                      className={`col-span-7 py-3 text-xs font-semibold uppercase tracking-[0.11em] inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] disabled:opacity-40 cursor-pointer ${
+                        activeProduct.is_preorder
+                          ? 'bg-[#0B2E52] hover:bg-[#071E36] text-[#FFD400]'
+                          : pricingMode === 'wholesale'
+                          ? 'bg-[#EF232A] hover:bg-[#D1171E] text-white'
+                          : 'bg-[#2B9FD9] hover:bg-[#1B86BC] text-white'
                       }`}
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>
-                        {pricingMode === 'wholesale'
+                        {activeProduct.is_preorder
+                          ? pricingMode === 'wholesale'
+                            ? `Pre-Order ${activeProduct.wholesale_moq}`
+                            : `Pre-Order · ${selectedSize}`
+                          : pricingMode === 'wholesale'
                           ? `Pack ${activeProduct.wholesale_moq}`
                           : `Take · ${selectedSize}`}
                       </span>

@@ -217,6 +217,8 @@ export default function BagCheckoutDrawer({
       unit_price: it.unit_price,
       line_total: it.qty * it.unit_price,
       image_url: it.image_url,
+      is_preorder: Boolean(it.is_preorder),
+      preorder_eta: it.preorder_eta || '',
     })),
     subtotal,
     coupon_code: appliedCoupon?.code || '',
@@ -575,6 +577,11 @@ export default function BagCheckoutDrawer({
                             ? `Wholesale Pack · ${item.sizeBreakdown || 'Mixed EU 40–45'}`
                             : `Retail · Size EU ${item.size}`}
                         </div>
+                        {item.is_preorder && (
+                          <div className="mt-1 inline-block px-1.5 py-0.5 bg-[#FEFCE8] border border-[#FFD400] text-[#0B2E52] text-[10px] font-bold">
+                            PRE-ORDER · {item.preorder_eta || 'Ready in 5–7 days'}
+                          </div>
+                        )}
                         <div className="mt-2.5 flex items-center justify-between gap-2">
                           <div className="inline-flex items-center border border-slate-200 text-xs">
                             <button

@@ -109,6 +109,8 @@ const BLANK_PRODUCT = {
   badge: 'New Arrival',
   featured: false,
   in_stock: true,
+  is_preorder: false,
+  preorder_eta: 'Ready in 5–7 days',
   sort_order: 25,
 };
 
@@ -191,9 +193,11 @@ export default function AdminApp() {
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
 
+  const adminUserId = session?.user?.id || null;
+
   useEffect(() => {
-    if (!session) return undefined;
-    loadAllData();
+    if (!adminUserId) return undefined;
+    loadAllData(false);
 
     // Live Realtime Order & Corporate Quote Bell + Chime Listener
     const channel = supabase
@@ -226,7 +230,7 @@ export default function AdminApp() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [session]);
+  }, [adminUserId]);
 
   const notify = (text, type = 'ok') => {
     setStatusNotice({ type, text });
@@ -234,8 +238,8 @@ export default function AdminApp() {
     window.__adminNotice = setTimeout(() => setStatusNotice({ type: 'ok', text: '' }), 3800);
   };
 
-  async function loadAllData() {
-    setDataLoading(true);
+  async function loadAllData(silent = false) {
+    if (!silent) setDataLoading(true);
     setLoadError('');
     try {
       const [pRes, hRes, oRes, sRes, cRes, cpRes] = await Promise.all([
@@ -420,6 +424,8 @@ export default function AdminApp() {
         badge: editingProduct.badge || null,
         featured: Boolean(editingProduct.featured),
         in_stock: Boolean(editingProduct.in_stock),
+        is_preorder: Boolean(editingProduct.is_preorder),
+        preorder_eta: (editingProduct.preorder_eta || 'Ready in 5–7 days').trim(),
         sort_order: Number(editingProduct.sort_order) || 50,
       };
 
@@ -432,7 +438,7 @@ export default function AdminApp() {
         return;
       }
       setEditingProduct(null);
-      await loadAllData();
+      await loadAllData(true);
       notify(isNew ? 'New footwear added to your live store!' : 'Footwear updated cleanly.');
     } finally {
       setSavingProduct(false);
@@ -449,17 +455,30 @@ export default function AdminApp() {
     }
   }
 
-  async function handleToggleStock(prod) {
-    const { error } = await supabase
-      .from('products')
-      .update({ in_stock: !prod.in_stock })
-      .eq('id', prod.id);
+  async function handleSetProductAvailability(prod, mode) {
+    const next =
+      mode === 'in_stock'
+        ? { in_stock: true, is_preorder: false }
+        : mode === 'preorder'
+        ? { in_stock: false, is_preorder: true, preorder_eta: prod.preorder_eta || 'Ready in 5–7 days' }
+        : { in_stock: false, is_preorder: false };
+
+    const { error } = await supabase.from('products').update(next).eq('id', prod.id);
     if (error) {
-      notify(`Could not update stock: ${error.message}`, 'error');
+      notify(`Could not update stock status: ${error.message}`, 'error');
       return;
     }
-    setProducts((prev) => prev.map((p) => (p.id === prod.id ? { ...p, in_stock: !p.in_stock } : p)));
-    notify(`${prod.name} marked ${!prod.in_stock ? 'In Stock' : 'Out of Stock'}.`);
+    setProducts((prev) => prev.map((p) => (p.id === prod.id ? { ...p, ...next } : p)));
+    notify(
+      `${prod.name} set to ${
+        mode === 'in_stock' ? 'In Stock' : mode === 'preorder' ? 'Pre-Order' : 'Out of Stock'
+      }.`
+    );
+  }
+
+  function getAvailabilityKey(p) {
+    if (p.is_preorder) return 'preorder';
+    return p.in_stock ? 'in_stock' : 'out_of_stock';
   }
 
   async function handleSaveSlide(slide) {
@@ -646,7 +665,12 @@ export default function AdminApp() {
   const filteredProducts = useMemo(() => {
     const q = prodSearch.trim().toLowerCase();
     return products.filter((p) => {
-      const catOk = prodCatFilter === 'All' || p.category === prodCatFilter;
+      const catOk =
+        prodCatFilter === 'All'
+          ? true
+          : prodCatFilter === 'Pre-Order'
+          ? Boolean(p.is_preorder)
+          : p.category === prodCatFilter;
       const qOk =
         !q ||
         p.name.toLowerCase().includes(q) ||
@@ -661,8 +685,14 @@ export default function AdminApp() {
     [orders]
   );
 
+  const preorderOrders = useMemo(
+    () => orders.filter((o) => Array.isArray(o.items) && o.items.some((it) => it.is_preorder)),
+    [orders]
+  );
+
   const filteredOrders = useMemo(() => {
     if (orderFilter === 'corporate') return corporateOrders;
+    if (orderFilter === 'preorder') return preorderOrders;
     if (orderFilter === 'retail') return orders.filter((o) => o.order_type === 'retail');
     if (orderFilter === 'wholesale') {
       return orders.filter(
@@ -672,7 +702,7 @@ export default function AdminApp() {
       );
     }
     return orders;
-  }, [orders, corporateOrders, orderFilter]);
+  }, [orders, corporateOrders, preorderOrders, orderFilter]);
 
   const totalRevenue = useMemo(
     () =>
@@ -1331,14 +1361,16 @@ export default function AdminApp() {
                   />
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {['All', ...CATEGORIES].map((cat) => (
+                  {['All', ...CATEGORIES, 'Pre-Order'].map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setProdCatFilter(cat)}
                       className={`px-3 py-1.5 text-[11px] font-bold border whitespace-nowrap cursor-pointer ${
                         prodCatFilter === cat
-                          ? 'bg-[#0B2E52] text-white border-[#0B2E52]'
+                          ? cat === 'Pre-Order'
+                            ? 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52]'
+                            : 'bg-[#0B2E52] text-white border-[#0B2E52]'
                           : 'bg-white text-slate-600 border-slate-200'
                       }`}
                     >
@@ -1396,15 +1428,22 @@ export default function AdminApp() {
                         <div>
                           <div className="relative aspect-square bg-[#F7FAFC] border-b border-slate-100">
                             <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStock(p)}
-                              className={`absolute top-1.5 left-1.5 px-2 py-0.5 text-[9px] font-bold uppercase ${
-                                p.in_stock ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'
+                            <select
+                              value={getAvailabilityKey(p)}
+                              onChange={(e) => handleSetProductAvailability(p, e.target.value)}
+                              aria-label={`Availability for ${p.name}`}
+                              className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[9px] font-bold uppercase cursor-pointer border-0 ${
+                                p.is_preorder
+                                  ? 'bg-[#FFD400] text-[#0B2E52]'
+                                  : p.in_stock
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-800 text-white'
                               }`}
                             >
-                              {p.in_stock ? 'In Stock' : 'Out'}
-                            </button>
+                              <option value="in_stock" className="bg-white text-slate-900">In Stock</option>
+                              <option value="preorder" className="bg-white text-slate-900">Pre-Order</option>
+                              <option value="out_of_stock" className="bg-white text-slate-900">Out of Stock</option>
+                            </select>
                           </div>
                           <div className="p-2.5">
                             <div className="text-[10px] font-bold text-[#2B9FD9] uppercase">{p.category}</div>
@@ -1476,17 +1515,24 @@ export default function AdminApp() {
                               GHS {p.wholesale_price} ({p.wholesale_moq}+)
                             </td>
                             <td className="px-4 py-3">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleStock(p)}
-                                className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                                  p.in_stock
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                              <select
+                                value={getAvailabilityKey(p)}
+                                onChange={(e) => handleSetProductAvailability(p, e.target.value)}
+                                className={`px-2 py-1 text-[11px] font-bold border cursor-pointer ${
+                                  p.is_preorder
+                                    ? 'bg-[#FEFCE8] text-[#0B2E52] border-[#FFD400]'
+                                    : p.in_stock
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 border-slate-200'
                                 }`}
                               >
-                                {p.in_stock ? 'In Stock' : 'Out of Stock'}
-                              </button>
+                                <option value="in_stock">In Stock</option>
+                                <option value="preorder">Pre-Order</option>
+                                <option value="out_of_stock">Out of Stock</option>
+                              </select>
+                              {p.is_preorder && p.preorder_eta && (
+                                <div className="text-[10px] text-slate-500 mt-0.5">{p.preorder_eta}</div>
+                              )}
                             </td>
                             <td className="px-4 py-3 text-right space-x-2">
                               <button
@@ -1523,6 +1569,7 @@ export default function AdminApp() {
                     { id: 'all', label: `All (${orders.length})` },
                     { id: 'retail', label: 'Retail' },
                     { id: 'wholesale', label: 'Wholesale Packs' },
+                    { id: 'preorder', label: `Pre-Orders (${preorderOrders.length})` },
                     { id: 'corporate', label: `Corporate Quotes (${corporateOrders.length})` },
                   ].map((f) => (
                     <button
@@ -1880,6 +1927,11 @@ export default function AdminApp() {
                               <div key={i} className="flex items-center justify-between gap-2">
                                 <span className="text-slate-700">
                                   <strong>{it.qty}×</strong> {it.name}{' '}
+                                  {it.is_preorder && (
+                                    <span className="inline-block ml-1 px-1.5 py-0.5 bg-[#FFD400] text-[#0B2E52] text-[9px] font-extrabold uppercase">
+                                      Pre-Order
+                                    </span>
+                                  )}{' '}
                                   <span className="text-slate-500">
                                     ({it.sizeBreakdown || `EU ${it.size}`})
                                   </span>
@@ -2572,23 +2624,65 @@ export default function AdminApp() {
                   />
                 </div>
 
-                <div className="flex items-center gap-5 text-xs font-semibold text-slate-700">
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(editingProduct.in_stock)}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, in_stock: e.target.checked })}
-                    />
-                    <span>In Stock</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(editingProduct.featured)}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, featured: e.target.checked })}
-                    />
-                    <span>Featured Pair</span>
-                  </label>
+                {/* 3-State Availability Selector (In Stock / Pre-Order / Out of Stock) */}
+                <div className="space-y-2.5 p-3 bg-[#F7FAFC] border border-slate-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0B2E52]">Stock &amp; Pre-Order Status</span>
+                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editingProduct.featured)}
+                        onChange={(e) => setEditingProduct({ ...editingProduct, featured: e.target.checked })}
+                      />
+                      <span>Featured Pair</span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'in_stock', label: 'In Stock', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+                      { id: 'preorder', label: 'Pre-Order', activeCls: 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52]' },
+                      { id: 'out_of_stock', label: 'Out of Stock', activeCls: 'bg-slate-800 text-white border-slate-800' },
+                    ].map((opt) => {
+                      const active = getAvailabilityKey(editingProduct) === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            setEditingProduct((prev) => ({
+                              ...prev,
+                              in_stock: opt.id === 'in_stock',
+                              is_preorder: opt.id === 'preorder',
+                              preorder_eta: prev.preorder_eta || 'Ready in 5–7 days',
+                            }))
+                          }
+                          className={`py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                            active ? opt.activeCls : 'bg-white text-slate-600 border-slate-300'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {editingProduct.is_preorder && (
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#0B2E52] mb-1">
+                        Pre-Order Delivery Note (shown to shoppers)
+                      </label>
+                      <input
+                        type="text"
+                        value={editingProduct.preorder_eta || ''}
+                        onChange={(e) =>
+                          setEditingProduct({ ...editingProduct, preorder_eta: e.target.value })
+                        }
+                        placeholder="e.g. Ready in 5–7 days · Ships Friday"
+                        className="w-full px-3 py-2 text-xs bg-white border border-slate-300"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
