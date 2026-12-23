@@ -298,8 +298,8 @@ export default function BagCheckoutDrawer({
           verified: Boolean(res.verified),
           pendingSecretKey: Boolean(res.pendingSecretKey),
           channelLabel: res.verified
-            ? `Paystack Verified (${res.channel || 'MoMo / Card'})`
-            : 'Paystack Logged (Pending Server Verification)',
+            ? `Paid via Paystack (${res.channel || 'MoMo / Card'})`
+            : 'Paystack Order Received',
         });
         setAppliedCoupon(null);
         setPromoInput('');
@@ -990,7 +990,7 @@ export default function BagCheckoutDrawer({
 
                     <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Server-verified Paystack encryption · Zero card data stored</span>
+                      <span>Safe &amp; secure Paystack payment</span>
                     </div>
                   </div>
                 </>
@@ -1022,7 +1022,7 @@ export default function BagCheckoutDrawer({
                 {completedOrder.verified && (
                   <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
                     <ShieldCheck className="w-3 h-3" />
-                    <span>Server-Verified by Paystack</span>
+                    <span>Payment Confirmed</span>
                   </div>
                 )}
               </div>
@@ -1068,7 +1068,7 @@ export default function BagCheckoutDrawer({
                 className="mt-2.5 w-full py-2.5 border border-[#0B2E52] text-[#0B2E52] hover:bg-[#EEF8FD] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Printer className="w-4 h-4 text-[#2B9FD9]" />
-                <span>Print / Save Official Invoice (PDF)</span>
+                <span>Print / Save Receipt (PDF)</span>
               </button>
 
               <button

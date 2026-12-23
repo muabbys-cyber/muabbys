@@ -22,7 +22,7 @@ export const DEFAULT_SITE_CONTENT = {
     business_hours_weekday: 'Monday – Friday: 8:30 AM – 6:30 PM',
     business_hours_saturday: 'Saturday: 9:00 AM – 6:00 PM',
     business_hours_sunday: 'Sunday: Online & WhatsApp Pre-Orders',
-    corporate_sla: 'Official Proforma Issued Within 2 Hrs',
+    corporate_sla: 'Price Quote Sent Within 2 Hrs',
   },
   lookbook_frames: [
     {
@@ -145,8 +145,8 @@ export const DEFAULT_SITE_CONTENT = {
     },
     {
       id: 'faq-3',
-      q: 'Do you provide official proforma invoices for companies, churches, or weddings?',
-      a: "Yes. You can print or save an official Muabby's Collection Proforma Invoice directly from our Wholesale Carton Studio or request a custom corporate quote on our Corporate & Trade page for procurement approval.",
+      q: 'Do you give official invoices or price quotes for companies, churches, or weddings?',
+      a: "Yes. You can print or save a Muabby's Collection Price Quote (PDF) straight from our Wholesale Pack Builder or request a custom bulk quote on our Corporate page.",
     },
     {
       id: 'faq-4',
@@ -156,7 +156,7 @@ export const DEFAULT_SITE_CONTENT = {
     {
       id: 'faq-5',
       q: 'What payment methods are accepted?',
-      a: 'We accept Paystack instant payments (MTN MoMo, Telecel Cash, AT Money, Visa & Mastercard), direct Mobile Money confirmation via WhatsApp, and corporate bank transfers for bulk procurement orders.',
+      a: 'We accept instant Mobile Money & Card payments via Paystack (MTN MoMo, Telecel Cash, AT Money, Visa & Mastercard), WhatsApp order confirmation, and bank transfers for bulk orders.',
     },
   ],
 };

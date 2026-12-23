@@ -57,7 +57,6 @@ export async function fetchStoreData() {
       products,
       heroSlides,
       settings,
-      syncError: hadError ? 'Live shop connection had a brief hiccup — showing cached items.' : '',
     };
   } catch (err) {
     console.warn('Using local fallback catalog:', err);
@@ -68,7 +67,6 @@ export async function fetchStoreData() {
         ...DEFAULT_SETTINGS,
         site_content: mergeSiteContent(DEFAULT_SITE_CONTENT),
       },
-      syncError: 'You appear to be offline — showing saved catalog preview.',
     };
   }
 }

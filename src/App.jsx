@@ -47,7 +47,6 @@ export default function App() {
   const [heroSlides, setHeroSlides] = useState(fallbackHeroSlides);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [catalogLoading, setCatalogLoading] = useState(true);
-  const [syncError, setSyncError] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeOccasion, setActiveOccasion] = useState(null);
   const [pricingMode, setPricingMode] = useState('retail');
@@ -178,13 +177,11 @@ export default function App() {
 
   const loadLiveStore = () => {
     setCatalogLoading(true);
-    setSyncError('');
     fetchStoreData()
-      .then(({ products: p, heroSlides: h, settings: s, syncError: err }) => {
+      .then(({ products: p, heroSlides: h, settings: s }) => {
         setProducts(p);
         setHeroSlides(h);
         setSettings(s);
-        setSyncError(err || '');
       })
       .finally(() => {
         setCatalogLoading(false);
@@ -366,26 +363,6 @@ export default function App() {
         onOpenTracker={() => setTrackerOpen(true)}
         onOpenSizeGuide={() => setSizeGuideOpen(true)}
       />
-
-      {syncError && (
-        <div className="bg-[#FEFCE8] border-b border-[#FFD400] px-4 py-2 text-xs text-[#0B2E52] flex flex-wrap items-center justify-center gap-3">
-          <span>{syncError}</span>
-          <button
-            type="button"
-            onClick={loadLiveStore}
-            className="px-2.5 py-0.5 bg-[#0B2E52] text-white font-bold text-[11px] cursor-pointer"
-          >
-            Retry Sync
-          </button>
-          <button
-            type="button"
-            onClick={() => setSyncError('')}
-            className="underline text-[11px] text-slate-600 cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       <main className="flex-1 w-full max-w-full overflow-x-clip">
         <AnimatePresence mode="wait">

@@ -43,11 +43,11 @@ export default function ContactPage({ settings }) {
             </p>
             <MaskedHeading>
               <h1 className="font-editorial text-[20px] sm:text-5xl font-medium mt-1.5 sm:mt-2 leading-tight">
-                Speak Directly with Our Retail &amp; Trade Desk.
+                Talk Directly with Our Shop &amp; Wholesale Team.
               </h1>
             </MaskedHeading>
             <p className="mt-2 sm:mt-3 text-[11px] sm:text-sm text-sky-100/90 max-w-xl leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
-              Reach us for same-day local deliveries, EU sizing consultations, wholesale carton inquiries, or corporate procurement support.
+              Reach us for same-day local delivery, EU size help, wholesale cartons, or wedding &amp; company bulk orders.
             </p>
           </ScrollFlyIn>
 

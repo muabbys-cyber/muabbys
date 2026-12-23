@@ -27,7 +27,7 @@ const USE_CASES = [
     icon: Boxes,
     tag: 'Retail Partners',
     title: 'Boutique & Reseller Supply',
-    desc: 'Monthly mixed-size replenishment cartons (EU 40–46) with strong retail resale margins and video-checked dispatch.',
+    desc: 'Monthly mixed-size restock boxes (EU 40–46) with strong resale profit and quick video check before delivery.',
   },
   {
     icon: Users,
@@ -45,7 +45,7 @@ const USE_CASES = [
     icon: Building2,
     tag: 'Hospitality',
     title: 'Hotels, Resorts & Institutions',
-    desc: 'Bulk leather palm slippers and durable guest/staff footwear supplied on recurring corporate purchase orders.',
+    desc: 'Bulk leather palm slippers and durable guest or staff footwear supplied on regular bulk orders.',
   },
 ];
 
@@ -53,14 +53,14 @@ const PROCUREMENT_STEPS = [
   {
     num: '01',
     icon: FileText,
-    title: 'Submit Brief or Carton',
-    desc: 'Fill the corporate quote form below or pick mixed styles & sizes in the Wholesale Carton Studio.',
+    title: 'Send Your Request',
+    desc: 'Fill the short quote form below or pick mixed styles & sizes in our Wholesale Pack Builder.',
   },
   {
     num: '02',
     icon: ShieldCheck,
-    title: 'Official Proforma Issued',
-    desc: 'Receive a formal branded Muabby’s Collection Proforma Invoice (PDF) within 2 business hours.',
+    title: 'Price Quote Sent Fast',
+    desc: 'Receive a clear Muabby’s Collection Price Quote / Invoice (PDF) within 2 business hours.',
   },
   {
     num: '03',
@@ -208,7 +208,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
           <ScrollFlyIn direction="left" className="col-span-7">
             <div className="inline-flex items-center gap-1.5 bg-[#EF232A] text-white text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.2em] px-2 sm:px-3 py-0.5 sm:py-1">
               <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span className="truncate">Corporate Trade Division</span>
+              <span className="truncate">Company &amp; Bulk Orders</span>
             </div>
             <MaskedHeading>
               <h1 className="font-editorial text-[20px] sm:text-5xl font-medium mt-2 sm:mt-4 leading-[1.08]">
@@ -216,7 +216,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
               </h1>
             </MaskedHeading>
             <p className="mt-2 sm:mt-4 text-[11px] sm:text-base text-sky-100/90 max-w-2xl leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
-              Request formal proforma invoices, coordinate wedding &amp; corporate gift packs, or open a recurring wholesale account with Muabby’s Collection.
+              Get fast price quotes and invoices, order matching wedding or staff gift sets, or open a regular wholesale account with Muabby’s Collection.
             </p>
 
             <div className="mt-3 sm:mt-6 flex flex-wrap gap-1.5 sm:gap-3">
@@ -256,7 +256,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                 <div className="mt-1 sm:mt-2 bg-[#EEF8FD] border border-[#B3DFFA] px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1.5">
                   <div className="min-w-0">
                     <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#2B9FD9]">
-                      Trade Desk SLA
+                      Fast Quote Reply
                     </div>
                     <div className="text-[10px] sm:text-xs font-bold text-[#0B2E52] truncate">
                       {company.corporate_sla}
@@ -298,7 +298,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
         </p>
         <MaskedHeading>
           <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#0B2E52] mt-1">
-            Dedicated B2B &amp; Event Programs
+            Bulk Orders for Shops, Events &amp; Teams
           </h2>
         </MaskedHeading>
         <DrawSkyRule className="mt-4 mb-7" accent />
@@ -325,7 +325,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
         {/* 4-Step Corporate Procurement Process Timeline */}
         <div className="mt-12 sm:mt-16 pt-10 border-t border-slate-200">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2B9FD9]">
-            How Bulk Procurement Works
+            How Bulk Orders Work
           </p>
           <MaskedHeading>
             <h2 className="font-editorial text-2xl sm:text-4xl font-medium text-[#0B2E52] mt-1 mb-6">
@@ -359,10 +359,10 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                 <div className="text-center py-6 space-y-4">
                   <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
                   <h3 className="font-editorial text-3xl text-[#0B2E52]">
-                    Corporate Inquiry Logged
+                    Quote Request Received
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                    Reference Code <strong className="text-[#0B2E52]">{submitted.refCode}</strong> has been saved to Muabby’s Trade Desk. You can send it directly on WhatsApp or print a formal summary below.
+                    Reference Code <strong className="text-[#0B2E52]">{submitted.refCode}</strong> has been saved with Muabby’s Collection. Send it directly on WhatsApp or print your summary below.
                   </p>
 
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -373,7 +373,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                       className="px-5 py-3 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2"
                     >
                       <MessageCircle className="w-4 h-4" />
-                      <span>Send Brief on WhatsApp</span>
+                      <span>Send Request on WhatsApp</span>
                     </a>
                     <button
                       type="button"
@@ -415,10 +415,10 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#2B9FD9]">
-                      Official Trade Desk
+                      Bulk &amp; Company Quotes
                     </p>
                     <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-[#0B2E52] mt-0.5">
-                      Request an Official Proforma Invoice or Bulk Quote
+                      Request a Price Quote or Official Invoice
                     </h3>
                   </div>
 
@@ -473,7 +473,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                         type="email"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        placeholder="procurement@company.com"
+                        placeholder="you@company.com"
                         className="w-full px-3.5 py-2.5 text-xs border border-slate-300 focus:outline-none focus:border-[#2B9FD9]"
                       />
                     </div>
@@ -550,7 +550,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                     disabled={submitting}
                     className="w-full sm:w-auto px-7 py-3.5 bg-[#EF232A] hover:bg-[#D1171E] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                   >
-                    {submitting ? 'Logging Corporate Inquiry...' : 'Submit Official Quote Request'}
+                    {submitting ? 'Sending Request...' : 'Send Quote Request'}
                   </button>
                 </form>
               )}
@@ -564,7 +564,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
         <ScrollFlyIn>
           <div className="mb-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2B9FD9]">
-              Procurement FAQ
+              Common Bulk Questions
             </p>
             <h2 className="font-editorial text-3xl font-medium text-[#0B2E52] mt-1">
               Invoicing, Delivery &amp; Wholesale Terms

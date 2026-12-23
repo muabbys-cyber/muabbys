@@ -15,7 +15,7 @@ export default function CorporateBannerStrip({ onNavigate }) {
               Corporate Gifting, Weddings &amp; Boutique Supply?
             </h2>
             <p className="text-[11px] sm:text-sm text-sky-100/90 mt-1.5 sm:mt-2 leading-snug sm:leading-relaxed max-w-xl line-clamp-3 sm:line-clamp-none">
-              Learn our company story, review official trade &amp; delivery terms, or request a formal Proforma Invoice for bulk procurement across Ghana.
+              Read our story, check delivery details, or ask for a quick price quote for bulk, wedding, or company orders anywhere in Ghana.
             </p>
           </div>
 
@@ -36,8 +36,8 @@ export default function CorporateBannerStrip({ onNavigate }) {
               className="p-2 sm:p-3 bg-[#EF232A] hover:bg-[#D1171E] text-white border border-[#EF232A] text-left transition-colors cursor-pointer"
             >
               <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFD400] mb-1" />
-              <div className="text-[11px] sm:text-xs font-bold leading-tight">Corporate Desk</div>
-              <div className="text-[9px] sm:text-[10px] text-rose-100 mt-0.5 truncate">Proforma Quotes →</div>
+              <div className="text-[11px] sm:text-xs font-bold leading-tight">Company &amp; Bulk</div>
+              <div className="text-[9px] sm:text-[10px] text-rose-100 mt-0.5 truncate">Bulk Quotes →</div>
             </button>
 
             <button

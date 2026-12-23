@@ -254,7 +254,7 @@ export default function BoutiqueShoeRack({
             )}
           </div>
           <p className="text-xs sm:text-sm text-slate-700 max-w-md leading-relaxed">
-            Welcome inside Muabby's showroom — browse our built-in brass &amp; light-blue oak wall shelves and tap any framed pair to inspect at 2.2× zoom right beside it.
+            Welcome inside Muabby’s showroom — browse our wall shelves and tap any pair to view it up close and order right beside it.
           </p>
         </div>
 
@@ -464,7 +464,7 @@ export default function BoutiqueShoeRack({
                   <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.14em]">
                     <span className="inline-flex items-center gap-1.5 text-emerald-700">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>{activeProduct.in_stock ? 'In Stock · Same-Day Dispatch' : 'Out of Stock'}</span>
+                      <span>{activeProduct.in_stock ? 'In Stock · Fast Delivery' : 'Out of Stock'}</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-400">{activeProduct.color}</span>
@@ -509,7 +509,7 @@ export default function BoutiqueShoeRack({
 
                     <span className="hidden md:inline-flex items-center gap-1 absolute top-2 left-2 bg-white/95 border border-slate-200 text-slate-700 text-[10px] font-semibold px-2 py-0.5 pointer-events-none">
                       <ZoomIn className="w-3 h-3 text-[#2B9FD9]" />
-                      2.2× Craft Loupe
+                      Hover to Zoom
                     </span>
 
                     {activeProduct.onfoot_image_url && (

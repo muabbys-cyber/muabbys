@@ -251,126 +251,123 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
     <section id="wholesale" className="relative bg-[#F5F8FB] border-y border-slate-200 overflow-hidden">
       {/* DEEP NAVY TRADE & STOCKROOM HEADER BAND */}
       <div className="relative overflow-hidden bg-[#0B2E52] text-white border-b-4 border-[#EF232A]">
-        {/* Matching Low-Opacity Blurred + Crisp Geometric Background Layer */}
+        {/* Corner-Anchored Geometric Background Layer (Clearly Visible on Mobile & Desktop!) */}
         <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
-          {/* Soft Blurred Depth Shapes (Top-Right Hexagons & Bottom-Left Rotated Squares) */}
+          {/* TOP-RIGHT CORNER: Sky-Blue, Red & Pure-Yellow Hexagons + Crisp Wireframes */}
           <svg
-            viewBox="0 0 1440 540"
-            preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 w-full h-full opacity-[0.11] blur-[2px]"
+            viewBox="0 0 420 360"
+            className="absolute top-0 right-0 w-[225px] sm:w-[410px] h-auto"
           >
-            {/* Top-Right Clustered Hexagons */}
-            <polygon
-              points="1275,20 1360,68 1360,166 1275,214 1190,166 1190,68"
-              fill="#2B9FD9"
-            />
-            <polygon
-              points="1385,120 1455,160 1455,240 1385,280 1315,240 1315,160"
-              fill="#EF232A"
-              opacity="0.85"
-            />
-            <polygon
-              points="1150,150 1215,188 1215,264 1150,302 1085,264 1085,188"
-              fill="#FFD400"
-              opacity="0.9"
-            />
-            {/* Bottom-Left Rounded Geometric Frames */}
-            <rect
-              x="-75"
-              y="335"
-              width="240"
-              height="240"
-              rx="42"
-              transform="rotate(42 45 455)"
-              fill="#2B9FD9"
-              opacity="0.85"
-            />
-            <rect
-              x="95"
-              y="390"
-              width="155"
-              height="155"
-              rx="28"
-              transform="rotate(42 172 467)"
-              fill="#EF232A"
-              opacity="0.6"
-            />
+            <g className="opacity-[0.18] blur-[0.5px]">
+              <polygon
+                points="265,20 345,66 345,158 265,204 185,158 185,66"
+                fill="#2B9FD9"
+              />
+              <polygon
+                points="365,115 430,152 430,228 365,265 300,228 300,152"
+                fill="#EF232A"
+                opacity="0.9"
+              />
+              <polygon
+                points="145,140 205,175 205,245 145,280 85,245 85,175"
+                fill="#FFD400"
+                opacity="0.92"
+              />
+            </g>
+            <g className="opacity-[0.26]">
+              <polygon
+                points="200,-10 254,21 254,83 200,114 146,83 146,21"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2.2"
+              />
+              <polygon
+                points="90,90 134,116 134,168 90,194 46,168 46,116"
+                fill="none"
+                stroke="#FFD400"
+                strokeWidth="2.4"
+              />
+              <polygon
+                points="315,205 368,235 368,295 315,325 262,295 262,235"
+                fill="none"
+                stroke="#EF232A"
+                strokeWidth="2.4"
+              />
+            </g>
           </svg>
 
-          {/* Crisp Low-Opacity Geometric Linework */}
+          {/* BOTTOM-LEFT CORNER: Soft + Crisp Rotated Squares (Sky-Blue, Red, White & Yellow) */}
           <svg
-            viewBox="0 0 1440 540"
-            preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 w-full h-full opacity-[0.16]"
+            viewBox="0 0 340 300"
+            className="absolute bottom-0 left-0 w-[195px] sm:w-[330px] h-auto"
           >
-            {/* Top-Right Hexagon Wireframes */}
-            <polygon
-              points="1210,-15 1266,17 1266,81 1210,113 1154,81 1154,17"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-            />
-            <polygon
-              points="1095,95 1140,121 1140,173 1095,199 1050,173 1050,121"
-              fill="none"
-              stroke="#FFD400"
-              strokeWidth="2.2"
-              opacity="0.95"
-            />
-            <polygon
-              points="1335,215 1388,245 1388,305 1335,335 1282,305 1282,245"
-              fill="none"
-              stroke="#EF232A"
-              strokeWidth="2.2"
-              opacity="0.85"
-            />
-            {/* Bottom-Left Thin Rotated Square Outlines */}
-            <rect
-              x="18"
-              y="285"
-              width="132"
-              height="132"
-              rx="22"
-              transform="rotate(42 84 351)"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-              opacity="0.85"
-            />
-            <rect
-              x="160"
-              y="345"
-              width="86"
-              height="86"
-              rx="16"
-              transform="rotate(42 203 388)"
-              fill="none"
-              stroke="#FFD400"
-              strokeWidth="2"
-              opacity="0.9"
-            />
+            <g className="opacity-[0.17] blur-[0.5px]">
+              <rect
+                x="-60"
+                y="110"
+                width="200"
+                height="200"
+                rx="36"
+                transform="rotate(42 40 210)"
+                fill="#2B9FD9"
+              />
+              <rect
+                x="90"
+                y="165"
+                width="135"
+                height="135"
+                rx="24"
+                transform="rotate(42 157 232)"
+                fill="#EF232A"
+                opacity="0.72"
+              />
+            </g>
+            <g className="opacity-[0.26]">
+              <rect
+                x="18"
+                y="72"
+                width="115"
+                height="115"
+                rx="20"
+                transform="rotate(42 75 129)"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2.2"
+              />
+              <rect
+                x="148"
+                y="128"
+                width="76"
+                height="76"
+                rx="14"
+                transform="rotate(42 186 166)"
+                fill="none"
+                stroke="#FFD400"
+                strokeWidth="2.2"
+              />
+            </g>
           </svg>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-end">
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#EF232A] text-white text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 sm:px-3 py-1">
+        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-16">
+          <div className="grid grid-cols-12 gap-3 sm:gap-8 items-end">
+            <div className="col-span-12 lg:col-span-7">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#EF232A] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.2em] px-2.5 sm:px-3 py-1">
                 <PackageCheck className="w-3.5 h-3.5" />
                 <span>Muabby's Trade &amp; Stockroom Desk</span>
               </span>
               <MaskedHeading>
-                <h2 className="font-editorial text-2xl sm:text-5xl font-medium text-white mt-2 sm:mt-3 leading-tight">
+                <h2 className="font-editorial text-[24px] sm:text-5xl font-medium text-white mt-2 sm:mt-3 leading-tight">
                   Build a mixed-size wholesale pack in seconds.
                 </h2>
               </MaskedHeading>
-              <p className="text-xs sm:text-sm text-sky-100/90 leading-relaxed mt-2 sm:mt-3 max-w-2xl">
-                Built for Ghanaian boutique owners, WhatsApp/Instagram resellers, and wedding/groomsmen planners. Mix any styles across EU 40–45 inside one carton and unlock tiered wholesale discounts automatically.
+              <p className="text-[11px] sm:text-sm text-sky-100/90 leading-snug sm:leading-relaxed mt-1.5 sm:mt-3 max-w-2xl">
+                Made for boutique owners, WhatsApp &amp; Instagram sellers, and wedding planners. Mix any styles in EU 40–45 inside one box and get wholesale discounts automatically.
               </p>
             </div>
 
-            {/* 3-Step Volume Discount Ladder */}
-            <div className="lg:col-span-5 grid grid-cols-3 gap-2 sm:gap-2.5">
+            {/* 3-Step Volume Discount Ladder (Always 3-Column Horizontal) */}
+            <div className="col-span-12 lg:col-span-5 grid grid-cols-3 gap-1.5 sm:gap-2.5">
               {CARTON_TIERS.map((tier) => {
                 const active = tierCap === tier.capacity;
                 return (
@@ -382,16 +379,16 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                       setTierCap(tier.capacity);
                       focusAndHighlightCarton();
                     }}
-                    className={`p-2.5 sm:p-3.5 border text-left transition-all cursor-pointer ${active
+                    className={`p-2 sm:p-3.5 border text-left transition-all cursor-pointer ${active
                       ? 'bg-white text-[#0B2E52] border-[#2B9FD9] shadow-lg -translate-y-0.5'
                       : 'bg-[#08223D] text-white border-sky-700/60 hover:border-[#2B9FD9]'
                       }`}
                   >
-                    <div className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${active ? 'text-[#2B9FD9]' : 'text-sky-300'}`}>
+                    <div className={`text-[8px] sm:text-[10px] font-bold uppercase tracking-wider ${active ? 'text-[#2B9FD9]' : 'text-sky-300'}`}>
                       {tier.name.split(' ')[0]}
                     </div>
-                    <div className="text-base sm:text-lg font-bold mt-0.5">{tier.capacity} Pairs</div>
-                    <div className={`text-[10px] mt-0.5 sm:mt-1 leading-snug line-clamp-2 ${active ? 'text-slate-600' : 'text-sky-100/80'}`}>
+                    <div className="text-sm sm:text-lg font-bold mt-0.5">{tier.capacity} Pairs</div>
+                    <div className={`text-[9px] sm:text-[10px] mt-0.5 sm:mt-1 leading-tight line-clamp-2 ${active ? 'text-slate-600' : 'text-sky-100/80'}`}>
                       {tier.perk}
                     </div>
                   </button>
@@ -400,56 +397,56 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
             </div>
           </div>
 
-          {/* 3 One-Click Reseller Starter Packs */}
-          <div className="mt-5 sm:mt-8 pt-4 sm:pt-6 border-t border-white/15">
-            <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD400] mb-2.5 sm:mb-3 flex items-center gap-2">
+          {/* 3 One-Click Reseller Starter Packs (Compact 3-Column Horizontal Row on Mobile & Desktop!) */}
+          <div className="mt-4 sm:mt-8 pt-3.5 sm:pt-6 border-t border-white/15">
+            <div className="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#FFD400] mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2">
               <Boxes className="w-3.5 h-3.5" />
-              <span>One-Click Reseller Starter Packs</span>
+              <span>Quick Starter Packs (1-Tap Fill)</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => applyStarterPack('slippers-6')}
-                className={`group p-3.5 border text-left transition-all cursor-pointer ${activePackId === 'slippers-6'
+                className={`group p-2 sm:p-3.5 border text-left transition-all cursor-pointer flex flex-col justify-between ${activePackId === 'slippers-6'
                   ? 'bg-white text-[#0B2E52] border-[#2B9FD9] ring-2 ring-[#2B9FD9]/60 shadow-lg'
                   : 'bg-white/10 hover:bg-white text-white hover:text-[#0B2E52] border-white/20 hover:border-white'
                   }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold">Fast-Moving Slippers Pack</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#EF232A] text-white">6 Pairs</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold leading-tight">Fast-Moving Slippers</span>
+                  <span className="self-start text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#EF232A] text-white whitespace-nowrap">6 Pairs</span>
                 </div>
-                <p className="text-[11px] opacity-80 mt-1">Top-selling daily leather &amp; blue-white slides (EU 40–45)</p>
+                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Daily leather &amp; blue-white slides (EU 40–45)</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => applyStarterPack('boutique-12')}
-                className={`group p-3.5 border text-left transition-all cursor-pointer ${activePackId === 'boutique-12'
+                className={`group p-2 sm:p-3.5 border text-left transition-all cursor-pointer flex flex-col justify-between ${activePackId === 'boutique-12'
                   ? 'bg-white text-[#0B2E52] border-[#2B9FD9] ring-2 ring-[#2B9FD9]/60 shadow-lg'
                   : 'bg-white/10 hover:bg-white text-white hover:text-[#0B2E52] border-white/20 hover:border-white'
                   }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold">Executive Boutique Mix</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#FFD400] text-[#0B2E52]">12 Pairs · -5%</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold leading-tight">Boutique Best Mix</span>
+                  <span className="self-start text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#FFD400] text-[#0B2E52] whitespace-nowrap">12 · -5%</span>
                 </div>
-                <p className="text-[11px] opacity-80 mt-1">6 Slippers + 3 Loafers + 3 Horsebit Half Shoes (highest margin)</p>
+                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">6 Slippers + 3 Loafers + 3 Half Shoes</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => applyStarterPack('ahenema-6')}
-                className={`group p-3.5 border text-left transition-all cursor-pointer ${activePackId === 'ahenema-6'
+                className={`group p-2 sm:p-3.5 border text-left transition-all cursor-pointer flex flex-col justify-between ${activePackId === 'ahenema-6'
                   ? 'bg-white text-[#0C4A6E] border-[#2B9FD9] ring-2 ring-[#2B9FD9]/60 shadow-lg'
                   : 'bg-white/10 hover:bg-white text-white hover:text-[#0C4A6E] border-white/20 hover:border-white'
                   }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold">Wedding &amp; Groomsmen Pack</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#EF232A] text-white">6 Pairs</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold leading-tight">Wedding &amp; Groomsmen</span>
+                  <span className="self-start text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#EF232A] text-white whitespace-nowrap">6 Pairs</span>
                 </div>
-                <p className="text-[11px] opacity-80 mt-1">Coordinated Royal Ahenema &amp; sandals run (EU 40–45)</p>
+                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Matched Royal Ahenema &amp; sandals (EU 40–45)</p>
               </button>
             </div>
           </div>
@@ -628,7 +625,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                       }`}
                   >
                     <FileText className="w-3 h-3" />
-                    <span>Packing Slip</span>
+                    <span>Pack List</span>
                   </button>
                 </div>
                 <button
@@ -650,7 +647,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                     <>
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       <span className="text-emerald-700">
-                        Wholesale Active {currentTier.extraDiscountPct > 0 ? `(Extra ${currentTier.extraDiscountPct}% Off Applied!)` : ''}
+                        Wholesale Price Unlocked {currentTier.extraDiscountPct > 0 ? `(Extra ${currentTier.extraDiscountPct}% Off Applied!)` : ''}
                       </span>
                     </>
                   ) : (
@@ -728,7 +725,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
               <div className="p-5 bg-white min-h-[260px] space-y-3 text-xs">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                   <span className="font-bold uppercase tracking-wider text-[#0C4A6E]">
-                    Itemized Trade Packing Slip
+                    Your Wholesale Pack List
                   </span>
                   <span className="text-slate-500">{slots.length} total pairs</span>
                 </div>
@@ -794,7 +791,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                     }`}
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Send Slip on WhatsApp</span>
+                  <span>Send Pack on WhatsApp</span>
                 </a>
               </div>
 
@@ -808,7 +805,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                   );
                   const quoteId = `PRO-${Date.now().toString().slice(-6)}`;
                   openPrintableProforma({
-                    title: `WHOLESALE PROFORMA · ${currentTier.name.toUpperCase()}`,
+                    title: `WHOLESALE QUOTE · ${currentTier.name.toUpperCase()}`,
                     docCode: quoteId,
                     settings,
                     customer: {
@@ -832,7 +829,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                 className="w-full py-2.5 border border-slate-300 hover:border-[#0B2E52] bg-[#F7FAFC] hover:bg-[#EEF8FD] disabled:opacity-40 text-[#0B2E52] text-[11px] font-bold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5 text-[#2B9FD9]" />
-                <span>Print / Save Official Proforma Quote (PDF)</span>
+                <span>Print / Save Price Quote (PDF)</span>
               </button>
             </div>
           </div>
