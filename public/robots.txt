@@ -1,0 +1,45 @@
+# Muabby's Collection (muabbys.com) — Search Engine & AI Discovery Rules
+# Public storefront, catalog, corporate & contact pages are open for indexing.
+# Private Shop Manager (/admin) is strictly excluded from all crawlers.
+
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /corporate
+Allow: /contact
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+
+Sitemap: https://muabbys.com/sitemap.xml

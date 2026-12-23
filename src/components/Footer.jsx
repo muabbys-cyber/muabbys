@@ -339,13 +339,6 @@ export default function Footer({
             <span className="px-2.5 py-1 rounded bg-[#0055A5] text-white shadow-2xs">AT Money</span>
             <span className="px-2.5 py-1 rounded bg-slate-900 text-white shadow-2xs">Visa / Mastercard</span>
           </div>
-          <a
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white text-white hover:text-[#0C4A6E] border border-white/25 font-semibold transition-colors"
-          >
-            <Lock className="w-3 h-3" />
-            <span>Shop Manager</span>
-          </a>
         </div>
       </div>
     </footer>

@@ -27,6 +27,7 @@ import FixedShoeboxDock from './components/FixedShoeboxDock';
 import OrderTrackerModal from './components/OrderTrackerModal';
 import Footer from './components/Footer';
 import { DEFAULT_SETTINGS, fetchStoreData } from './lib/supabase';
+import { updateRouteSeo } from './lib/seo';
 import fallbackCatalog from './data/catalog.json';
 import fallbackHeroSlides from './data/heroSlides.json';
 
@@ -191,6 +192,11 @@ export default function App() {
   useEffect(() => {
     loadLiveStore();
   }, []);
+
+  // Keep page title, meta description, canonical URL, OpenGraph & Product JSON-LD synced per page & pair
+  useEffect(() => {
+    updateRouteSeo(currentPath, quickViewProduct);
+  }, [currentPath, quickViewProduct]);
 
   // Auto-open a specific pair in Quick View when visiting a shared WhatsApp link (?pair=slug)
   useEffect(() => {
