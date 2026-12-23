@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingBag, MessageCircle, ShieldCheck, Truck, Package, Ruler, Heart, MapPin } from 'lucide-react';
+import { X, ShoppingBag, ShieldCheck, Truck, Package, Ruler, Heart, MapPin, Share2 } from 'lucide-react';
 import { buildQuickProductWhatsAppUrl } from '../lib/whatsapp';
 import { getGhanaDeliveryRegions } from '../lib/deliveryRegions';
+import { shareProductToWhatsAppChat, shareProductToWhatsAppStatus } from '../lib/shareProduct';
+import WhatsAppLogo from './WhatsAppLogo';
 
 export default function ProductQuickView({
   product,
@@ -19,6 +21,8 @@ export default function ProductQuickView({
   const [packQty, setPackQty] = useState(product?.wholesale_moq || 6);
   const [viewTab, setViewTab] = useState('studio');
   const [regionId, setRegionId] = useState('kumasi');
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [shareNote, setShareNote] = useState('');
 
   if (!product) return null;
 
@@ -285,11 +289,50 @@ export default function ProductQuickView({
                 href={buildQuickProductWhatsAppUrl(settings, product, mode, size)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 border border-slate-300 hover:border-[#0C4A6E] text-slate-800 text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-3 border border-emerald-600/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
+                <WhatsAppLogo className="w-4 h-4" />
                 <span>Ask or Order on WhatsApp</span>
               </a>
+
+              {/* Direct Share to WhatsApp Chats, Groups & Branded Status Poster */}
+              <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  Share This Pair on WhatsApp
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => shareProductToWhatsAppChat(product, settings)}
+                    className="py-2.5 px-2.5 border border-slate-200 hover:border-emerald-500 bg-white text-[#0B2E52] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <WhatsAppLogo className="w-4 h-4" />
+                    <span>Chat / Group</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={statusBusy}
+                    onClick={async () => {
+                      setStatusBusy(true);
+                      setShareNote('');
+                      const res = await shareProductToWhatsAppStatus(product, settings);
+                      setStatusBusy(false);
+                      if (res?.mode === 'downloaded') {
+                        setShareNote('Status image saved! Open WhatsApp Status to post it.');
+                      } else if (res?.ok && !res?.cancelled) {
+                        setShareNote('Ready to post on WhatsApp Status or Group!');
+                      }
+                    }}
+                    className="py-2.5 px-2.5 border border-[#2B9FD9] bg-[#EEF8FD] hover:bg-[#DDF2FC] text-[#0B2E52] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-[#2B9FD9]" />
+                    <span>{statusBusy ? 'Preparing...' : 'Post to Status'}</span>
+                  </button>
+                </div>
+                {shareNote && (
+                  <p className="text-[11px] font-semibold text-emerald-700 text-center">{shareNote}</p>
+                )}
+              </div>
             </div>
           </div>
         </motion.div>

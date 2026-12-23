@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Heart, Trash2, ShoppingBag, MessageCircle, Eye } from 'lucide-react';
 import { buildWishlistWhatsAppUrl } from '../lib/whatsapp';
+import WhatsAppLogo from './WhatsAppLogo';
 
 export default function SavedRackDrawer({
   open,
@@ -153,7 +154,7 @@ export default function SavedRackDrawer({
                 rel="noopener noreferrer"
                 className="w-full py-3.5 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <MessageCircle className="w-4 h-4" />
+                <WhatsAppLogo className="w-4 h-4" />
                 <span>Send {savedProducts.length}-Pair Shortlist on WhatsApp</span>
               </a>
               <button

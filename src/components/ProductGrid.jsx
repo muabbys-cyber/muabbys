@@ -3,12 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, SlidersHorizontal, Eye, Plus, Heart, ShoppingBag } from 'lucide-react';
 import { boutiqueAudio } from '../lib/boutiqueAudio';
 import { ProductGridSkeleton } from './Skeletons';
+import { shareProductToWhatsAppChat } from '../lib/shareProduct';
+import WhatsAppLogo from './WhatsAppLogo';
 
 const CATEGORIES = ['All', 'Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
 export default function ProductGrid({
   products,
+  settings,
   isLoading = false,
   activeCategory,
   onSelectCategory,
@@ -250,7 +253,7 @@ export default function ProductGrid({
                         )}
                       </div>
 
-                      {/* Top Right Heart Save Toggle + Quick View Eye */}
+                      {/* Top Right Heart Save + WhatsApp Share + Quick View Eye */}
                       <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 z-10">
                         {onToggleSave && (
                           <button
@@ -269,6 +272,18 @@ export default function ProductGrid({
                             <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            shareProductToWhatsAppChat(product, settings);
+                          }}
+                          title="Share pair on WhatsApp"
+                          aria-label="Share on WhatsApp"
+                          className="w-8 h-8 rounded-full bg-white/95 border border-slate-200 hover:border-emerald-500 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        >
+                          <WhatsAppLogo className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={(e) => {

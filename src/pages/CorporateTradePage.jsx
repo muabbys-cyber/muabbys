@@ -21,6 +21,7 @@ import TradeFaqAccordion from '../components/TradeFaqAccordion';
 import { DrawSkyRule, MaskedHeading, ScrollFlyIn } from '../components/EditorialReveal';
 import { ImageWithSkeleton } from '../components/Skeletons';
 import { mergeSiteContent } from '../lib/siteContent';
+import WhatsAppLogo from '../components/WhatsAppLogo';
 
 const USE_CASES = [
   {
@@ -372,7 +373,7 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                       rel="noopener noreferrer"
                       className="px-5 py-3 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <WhatsAppLogo className="w-4 h-4" />
                       <span>Send Request on WhatsApp</span>
                     </a>
                     <button

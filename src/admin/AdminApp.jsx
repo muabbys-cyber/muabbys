@@ -65,6 +65,12 @@ import {
   RecordManualSaleModal,
 } from './ProAdminPanels';
 
+import WhatsAppLogo from '../components/WhatsAppLogo';
+
+const ALLOWED_ADMIN_EMAIL = 'muabbys@gmail.com';
+const isAuthorizedAdmin = (sess) =>
+  String(sess?.user?.email || '').trim().toLowerCase() === ALLOWED_ADMIN_EMAIL;
+
 const CATEGORIES = ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
 const ALL_SIZES = [39, 40, 41, 42, 43, 44, 45, 46];
 
@@ -150,17 +156,27 @@ export default function AdminApp() {
   const [savingOrderPayment, setSavingOrderPayment] = useState(false);
 
   useEffect(() => {
+    const applyCheckedSession = async (nextSession) => {
+      if (nextSession && !isAuthorizedAdmin(nextSession)) {
+        await supabase.auth.signOut().catch(() => {});
+        setSession(null);
+        setAuthMsg(`Access is restricted to ${ALLOWED_ADMIN_EMAIL} only.`);
+        return;
+      }
+      setSession(nextSession);
+    };
+
     supabase.auth
       .getSession()
-      .then(({ data }) => {
-        setSession(data.session);
+      .then(async ({ data }) => {
+        await applyCheckedSession(data.session);
         setAuthLoading(false);
       })
       .catch(() => {
         setAuthLoading(false);
       });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+      applyCheckedSession(nextSession);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -350,15 +366,18 @@ export default function AdminApp() {
   async function handleAuthSubmit(e) {
     e.preventDefault();
     setAuthMsg('');
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail !== ALLOWED_ADMIN_EMAIL) {
+      setAuthMsg(`Only the official Shop Manager account (${ALLOWED_ADMIN_EMAIL}) can sign in here.`);
+      return;
+    }
     setAuthBusy(true);
     try {
-      if (authMode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) setAuthMsg(error.message);
-      } else {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password });
-        if (error) setAuthMsg(error.message);
-        else setAuthMsg('Admin account created! Check your email to confirm, or sign in right away.');
+      const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      if (error) setAuthMsg(error.message);
+      else if (data?.session && !isAuthorizedAdmin(data.session)) {
+        await supabase.auth.signOut().catch(() => {});
+        setAuthMsg(`Access is restricted to ${ALLOWED_ADMIN_EMAIL} only.`);
       }
     } catch (err) {
       setAuthMsg(err?.message || 'Network error while signing in.');
@@ -738,10 +757,10 @@ export default function AdminApp() {
               disabled={authBusy}
               className="w-full py-3 bg-[#0B2E52] hover:bg-[#071E36] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
             >
-              {authBusy ? 'Please wait...' : authMode === 'signin' ? 'Sign In to Shop Manager' : 'Create Admin Account'}
+              {authBusy ? 'Signing In...' : 'Sign In to Shop Manager'}
             </button>
 
-            {authMode === 'signin' && isBiometricSupported() && (
+            {isBiometricSupported() && (
               <button
                 type="button"
                 disabled={biometricBusy}
@@ -759,17 +778,8 @@ export default function AdminApp() {
           </form>
 
           <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'));
-                setAuthMsg('');
-              }}
-              className="text-[#2B9FD9] hover:text-[#0B2E52] font-semibold cursor-pointer"
-            >
-              {authMode === 'signin' ? 'First time? Create admin login' : 'Already have a login? Sign in'}
-            </button>
-            <a href="/" className="text-slate-500 hover:text-slate-900">
+            <span className="text-[11px] text-slate-500">Authorized owner login only</span>
+            <a href="/" className="text-[#2B9FD9] hover:text-[#0B2E52] font-semibold">
               ← Back to Shop
             </a>
           </div>
@@ -1713,7 +1723,7 @@ export default function AdminApp() {
                                 rel="noopener noreferrer"
                                 className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
                               >
-                                <MessageCircle className="w-3.5 h-3.5" />
+                                <WhatsAppLogo className="w-3.5 h-3.5" />
                                 <span>WhatsApp</span>
                               </a>
                             )}

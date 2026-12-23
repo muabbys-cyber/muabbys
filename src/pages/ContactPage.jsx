@@ -4,6 +4,7 @@ import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import TradeFaqAccordion from '../components/TradeFaqAccordion';
 import { MaskedHeading, ScrollFlyIn } from '../components/EditorialReveal';
 import { mergeSiteContent } from '../lib/siteContent';
+import WhatsAppLogo from '../components/WhatsAppLogo';
 
 export default function ContactPage({ settings }) {
   const { company, faqs } = mergeSiteContent(settings?.site_content);
@@ -124,8 +125,13 @@ export default function ContactPage({ settings }) {
                 <div className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#2B9FD9] shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold text-[#0B2E52]">Official Email</div>
-                    <div className="mt-0.5">{settings?.email}</div>
+                    <div className="font-bold text-[#0B2E52]">Official Support Email</div>
+                    <a
+                      href={`mailto:${settings?.email || 'support@muabbys.com'}`}
+                      className="mt-0.5 block text-[#0B2E52] hover:text-[#2B9FD9] underline"
+                    >
+                      {settings?.email || 'support@muabbys.com'}
+                    </a>
                   </div>
                 </div>
 
@@ -148,8 +154,8 @@ export default function ContactPage({ settings }) {
                 rel="noopener noreferrer"
                 className="w-full py-3 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-[#FFD400]" />
-                <span>Chat Live on WhatsApp</span>
+                <WhatsAppLogo className="w-4 h-4" />
+                <span>Chat Live on WhatsApp ({settings?.phone_display || '+233 59 753 5543'})</span>
               </a>
             </div>
           </ScrollFlyIn>

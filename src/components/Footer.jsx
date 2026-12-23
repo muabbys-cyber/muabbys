@@ -1,5 +1,7 @@
 import React from 'react';
 import { ShieldCheck, Truck, Package, Phone, MapPin, Mail, Lock, Smartphone, Ruler, Clock } from 'lucide-react';
+import { cleanWhatsAppNumber } from '../lib/whatsapp';
+import WhatsAppLogo from './WhatsAppLogo';
 
 export default function Footer({
   settings,
@@ -290,16 +292,35 @@ export default function Footer({
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-[#DDF2FC] shrink-0" />
-              <span>{settings?.phone_display}</span>
+              <a
+                href={`tel:${(settings?.phone_display || '+233597535543').replace(/\s+/g, '')}`}
+                className="hover:text-[#FFD400] transition-colors"
+              >
+                {settings?.phone_display || '+233 59 753 5543'}
+              </a>
             </div>
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-[#DDF2FC] shrink-0" />
-              <span className="truncate">{settings?.email}</span>
+              <a
+                href={`mailto:${settings?.email || 'support@muabbys.com'}`}
+                className="truncate hover:text-[#FFD400] underline transition-colors"
+              >
+                {settings?.email || 'support@muabbys.com'}
+              </a>
             </div>
             <div className="flex items-start gap-2.5 pt-1.5 border-t border-white/15">
               <Clock className="w-4 h-4 text-[#FFD400] shrink-0 mt-0.5" />
               <span className="text-[11px] text-white/90">Mon–Sat · 8:30 AM – 6:30 PM</span>
             </div>
+            <a
+              href={`https://wa.me/${cleanWhatsAppNumber(settings?.whatsapp_number || '233597535543')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 w-full py-2 px-3 rounded-lg bg-white text-[#0B2E52] hover:bg-[#EEF8FD] font-bold text-[11px] inline-flex items-center justify-center gap-2 shadow-xs transition-colors"
+            >
+              <WhatsAppLogo className="w-4 h-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
           </div>
         </div>
       </div>

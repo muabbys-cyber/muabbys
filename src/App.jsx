@@ -192,6 +192,20 @@ export default function App() {
     loadLiveStore();
   }, []);
 
+  // Auto-open a specific pair in Quick View when visiting a shared WhatsApp link (?pair=slug)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !products.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const pairSlug = params.get('pair');
+    if (!pairSlug) return;
+    const match = products.find((p) => p.slug === pairSlug);
+    if (match) {
+      setQuickViewProduct(match);
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+  }, [products]);
+
   useEffect(() => {
     try {
       localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bag));
@@ -443,6 +457,7 @@ export default function App() {
 
             <ProductGrid
               products={occasionProducts}
+              settings={settings}
               isLoading={catalogLoading}
               activeCategory={activeCategory}
               onSelectCategory={setActiveCategory}

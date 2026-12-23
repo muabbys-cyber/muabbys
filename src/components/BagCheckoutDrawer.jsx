@@ -28,6 +28,7 @@ import { buildOrderWhatsAppUrl } from '../lib/whatsapp';
 import { launchPaystackCheckout } from '../lib/paystack';
 import { getGhanaDeliveryRegions } from '../lib/deliveryRegions';
 import { openPrintableProforma } from '../lib/proforma';
+import WhatsAppLogo from './WhatsAppLogo';
 
 const MOMO_PROVIDERS = [
   {
@@ -984,7 +985,7 @@ export default function BagCheckoutDrawer({
                       onClick={handleWhatsAppCheckout}
                       className="w-full py-3.5 bg-[#EF232A] hover:bg-[#D1171E] disabled:opacity-50 text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <WhatsAppLogo className="w-4 h-4" />
                       <span>{submitting ? 'Saving Order...' : 'Confirm Order via WhatsApp'}</span>
                     </button>
 
@@ -1033,7 +1034,7 @@ export default function BagCheckoutDrawer({
                 rel="noopener noreferrer"
                 className="mt-5 w-full py-3 bg-[#0B2E52] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4" />
+                <WhatsAppLogo className="w-4 h-4" />
                 <span>Open Order in WhatsApp</span>
               </a>
 

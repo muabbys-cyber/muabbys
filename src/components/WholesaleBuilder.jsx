@@ -22,6 +22,7 @@ import { MaskedHeading } from './EditorialReveal';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { boutiqueAudio } from '../lib/boutiqueAudio';
 import { openPrintableProforma } from '../lib/proforma';
+import WhatsAppLogo from './WhatsAppLogo';
 
 const SIZES = [40, 41, 42, 43, 44, 45];
 const CARTON_TIERS = [
@@ -790,7 +791,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                   className={`py-3.5 border border-[#0C4A6E] text-[#0C4A6E] hover:bg-[#0C4A6E] hover:text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-colors ${!isUnlocked ? 'opacity-40 pointer-events-none' : ''
                     }`}
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppLogo className="w-4 h-4" />
                   <span>Send Pack on WhatsApp</span>
                 </a>
               </div>

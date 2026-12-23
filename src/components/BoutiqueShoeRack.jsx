@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, ShoppingBag, Eye, ZoomIn, Ruler, MessageCirc
 import { MaskedHeading, DrawSkyRule, EDITORIAL_EASE } from './EditorialReveal';
 import { boutiqueAudio } from '../lib/boutiqueAudio';
 import { buildQuickProductWhatsAppUrl } from '../lib/whatsapp';
+import { shareProductToWhatsAppChat } from '../lib/shareProduct';
+import WhatsAppLogo from './WhatsAppLogo';
 
 // Exact pixel-measured clear zones strictly ABOVE each white/oak shelf in boutique-shoe-rack.webp (1672x941)
 const SHELF_CONFIG = [
@@ -468,6 +470,15 @@ export default function BoutiqueShoeRack({
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-400">{activeProduct.color}</span>
+                      <button
+                        type="button"
+                        onClick={() => shareProductToWhatsAppChat(activeProduct, settings)}
+                        aria-label="Share this pair on WhatsApp"
+                        title="Share on WhatsApp"
+                        className="p-1 rounded-full border border-slate-200 hover:border-emerald-500 bg-white transition-colors cursor-pointer"
+                      >
+                        <WhatsAppLogo className="w-3.5 h-3.5" />
+                      </button>
                       {onToggleSave && (
                         <button
                           type="button"
@@ -652,9 +663,9 @@ export default function BoutiqueShoeRack({
                       rel="noopener noreferrer"
                       title="Ask or Order this pair on WhatsApp"
                       aria-label="Order this pair on WhatsApp"
-                      className="col-span-2 py-3 border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white inline-flex items-center justify-center transition-colors"
+                      className="col-span-2 py-3 border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 inline-flex items-center justify-center transition-colors"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <WhatsAppLogo className="w-5 h-5" />
                     </a>
                   </div>
                 </div>
