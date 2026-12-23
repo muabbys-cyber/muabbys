@@ -857,74 +857,106 @@ export default function AdminApp() {
     );
   }
 
-  // PLAIN-ENGLISH LOGIN SCREEN (Full-bleed Abigail portrait on mobile, executive right-side showcase on desktop)
+  // PLAIN-ENGLISH LOGIN SCREEN (Full-bleed Abigail background + translucent glass form on mobile & desktop, portrait framed left on desktop)
   if (!session) {
     return (
-      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#071E36] lg:bg-[#F5F9FC] lg:grid lg:grid-cols-12">
-        {/* MOBILE & TABLET FULL-PAGE BACKGROUND PORTRAIT */}
-        <div className="lg:hidden fixed inset-0 z-0 pointer-events-none">
+      <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#071E36]">
+        {/* FULL-PAGE BACKGROUND: ABIGAIL PORTRAIT */}
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          {/* Mobile & Tablet: Full-screen crisp portrait */}
           <img
             src="/brand/abigail-founder.jpg"
             alt="Abigail Abanamu — Founder, Muabby's Collection"
-            className="w-full h-full object-cover object-[center_18%]"
+            className="lg:hidden w-full h-full object-cover object-[center_16%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#071E36] via-[#0B2E52]/65 to-[#0B2E52]/15" />
+
+          {/* Desktop: Full-bleed soft backdrop + crisp portrait anchored cleanly on the LEFT */}
+          <img
+            src="/brand/abigail-founder.jpg"
+            alt=""
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-0 w-full h-full object-cover object-center scale-105 blur-md opacity-75"
+          />
+          <img
+            src="/brand/abigail-founder.jpg"
+            alt="Abigail Abanamu — Founder & Creative Director, Muabby's Collection"
+            className="hidden lg:block absolute inset-y-0 left-0 w-[64%] xl:w-[60%] h-full object-cover object-[center_16%] [mask-image:linear-gradient(to_right,black_70%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,black_70%,transparent_100%)]"
+          />
+
+          {/* Balanced readability scrim so Abigail stays bright while white text stays crisp */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071E36]/80 via-[#0B2E52]/30 to-[#071E36]/20 lg:bg-gradient-to-r lg:from-[#071E36]/25 lg:via-[#0B2E52]/35 lg:to-[#071E36]/65" />
         </div>
 
-        {/* LEFT COLUMN (DESKTOP) / FOREGROUND CARD (MOBILE) */}
-        <div className="relative z-10 min-h-[100dvh] lg:min-h-screen lg:col-span-5 xl:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-10 lg:bg-white lg:border-r lg:border-slate-200">
-          {/* Top Brand Header */}
+        {/* FOREGROUND CONTENT LAYER */}
+        <div className="relative z-10 min-h-[100dvh] flex flex-col justify-between p-4 sm:p-6 lg:p-10">
+          {/* Top Bar */}
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 bg-[#0B2E52]/90 lg:bg-[#EEF8FD] border border-white/20 lg:border-[#2B9FD9]/30 px-3 py-1.5">
+            <div className="inline-flex items-center gap-2 bg-[#0B2E52]/55 backdrop-blur-md border border-white/25 px-3 py-1.5">
               <span className="w-2 h-2 bg-[#FFD400] shrink-0" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white lg:text-[#0B2E52]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white">
                 Muabby&apos;s Owner Portal
               </span>
             </div>
             <a
               href="/"
-              className="text-xs font-semibold text-white lg:text-[#2B9FD9] hover:text-[#FFD400] lg:hover:text-[#0B2E52] transition-colors bg-[#0B2E52]/75 lg:bg-transparent px-2.5 py-1 lg:p-0"
+              className="text-xs font-semibold text-white hover:text-[#FFD400] transition-colors bg-[#0B2E52]/55 backdrop-blur-md border border-white/25 px-3 py-1.5"
             >
               ← Back to Shop
             </a>
           </div>
 
-          {/* Sign-In Form Card */}
-          <div className="w-full max-w-md mx-auto mt-40 sm:mt-52 lg:mt-0 mb-4 lg:mb-0">
-            <div className="bg-white border border-slate-200 border-t-4 border-t-[#FFD400] shadow-2xl lg:shadow-none lg:border-slate-200 p-6 sm:p-8">
-              <div className="flex flex-col items-center lg:items-start text-center lg:text-left mb-6">
-                <img
-                  src="/brand/muabbys-logo-full.webp"
-                  alt="Muabby's Collection"
-                  className="w-36 sm:w-40 h-auto object-contain mb-3"
-                />
-                <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B2E52] leading-tight">
+          {/* Center / Right Glass Sign-In Form */}
+          <div className="w-full flex flex-col lg:flex-row items-center lg:items-end justify-center lg:justify-between gap-8 my-auto pt-36 sm:pt-48 lg:pt-0 pb-4 lg:pb-0">
+            {/* Desktop Bottom-Left Founder Plate over Abigail's Portrait */}
+            <div className="hidden lg:block max-w-md border-l-4 border-l-[#FFD400] pl-5 py-1">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] drop-shadow">
+                Founder &amp; Creative Director
+              </div>
+              <div className="font-editorial text-4xl font-bold text-white mt-1 leading-tight drop-shadow">
+                Abigail Abanamu
+              </div>
+              <p className="text-xs xl:text-sm text-white/90 mt-1.5 leading-relaxed drop-shadow">
+                Muabby&apos;s Collection — Handcrafted Footwear, Wholesale Cartons &amp; Corporate Supply across Ghana.
+              </p>
+            </div>
+
+            {/* Translucent Frosted Glass Sign-In Card (Right side on desktop, centered on mobile) */}
+            <div className="w-full max-w-md lg:mr-4 xl:mr-10 bg-[#0B2E52]/45 backdrop-blur-xl border border-white/30 border-t-4 border-t-[#FFD400] shadow-2xl p-6 sm:p-8 text-white">
+              <div className="flex flex-col items-center text-center mb-6">
+                <div className="bg-white/90 px-4 py-2 mb-3.5 border border-white/60 shadow-sm">
+                  <img
+                    src="/brand/muabbys-logo-full.webp"
+                    alt="Muabby's Collection"
+                    className="w-32 sm:w-36 h-auto object-contain"
+                  />
+                </div>
+                <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-white leading-tight drop-shadow-sm">
                   Welcome Back, Abigail
                 </h1>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-white/85 mt-1">
                   Sign in to manage footwear, orders, wholesale cartons &amp; corporate quotes.
                 </p>
               </div>
 
               {authMsg && (
-                <div className="mb-4 p-3 bg-[#EEF8FD] border border-[#2B9FD9] text-xs text-[#0B2E52]">
+                <div className="mb-4 p-3 bg-white/20 backdrop-blur-md border border-[#FFD400]/70 text-xs text-white font-medium">
                   {authMsg}
                 </div>
               )}
 
               <form onSubmit={handleAuthSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
+                  <label className="block text-xs font-semibold text-white/90 mb-1">Admin Email</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 bg-white focus:outline-none focus:border-[#2B9FD9]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white/15 backdrop-blur-md border border-white/35 text-white placeholder:text-white/65 focus:outline-none focus:bg-white/25 focus:border-[#FFD400]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                  <label className="block text-xs font-semibold text-white/90 mb-1">Password</label>
                   <input
                     type="password"
                     required
@@ -932,13 +964,13 @@ export default function AdminApp() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 bg-white focus:outline-none focus:border-[#2B9FD9]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white/15 backdrop-blur-md border border-white/35 text-white placeholder:text-white/65 focus:outline-none focus:bg-white/25 focus:border-[#FFD400]"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full py-3 bg-[#0B2E52] hover:bg-[#071E36] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  className="w-full py-3 bg-[#FFD400] hover:bg-[#F5CB00] disabled:opacity-50 text-[#0B2E52] text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors shadow-lg"
                 >
                   {authBusy ? 'Signing In...' : 'Sign In to Shop Manager'}
                 </button>
@@ -948,9 +980,9 @@ export default function AdminApp() {
                     type="button"
                     disabled={biometricBusy}
                     onClick={handleBiometricLogin}
-                    className="w-full py-2.5 border border-[#2B9FD9] bg-[#EEF8FD] hover:bg-[#DDF2FC] text-[#0B2E52] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    className="w-full py-2.5 border border-white/40 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
-                    <Fingerprint className="w-4 h-4 text-[#2B9FD9]" />
+                    <Fingerprint className="w-4 h-4 text-[#FFD400]" />
                     <span>
                       {biometricBusy
                         ? 'Verifying...'
@@ -960,42 +992,17 @@ export default function AdminApp() {
                 )}
               </form>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-500">Authorized owner login only</span>
-                <span className="text-[11px] font-semibold text-[#0B2E52]">muabbys.com</span>
+              <div className="mt-5 pt-4 border-t border-white/20 flex items-center justify-between text-xs">
+                <span className="text-[11px] text-white/75">Authorized owner login only</span>
+                <span className="text-[11px] font-bold text-[#FFD400]">muabbys.com</span>
               </div>
             </div>
           </div>
 
-          {/* Bottom Legal / Brand Footnote */}
-          <div className="hidden lg:flex items-center justify-between text-[11px] text-slate-400">
+          {/* Subtle Bottom Footnote */}
+          <div className="hidden lg:flex items-center justify-between text-[11px] text-white/70">
             <span>© {new Date().getFullYear()} Muabby&apos;s Collection</span>
             <span>Private Shop Manager</span>
-          </div>
-        </div>
-
-        {/* DESKTOP RIGHT SIDE: FULL-HEIGHT ABIGAIL PORTRAIT SHOWCASE */}
-        <div className="hidden lg:block lg:col-span-7 xl:col-span-7 relative min-h-screen bg-[#0B2E52] border-l-4 border-l-[#FFD400] overflow-hidden">
-          <img
-            src="/brand/abigail-founder.jpg"
-            alt="Abigail Abanamu — Founder & Creative Director, Muabby's Collection"
-            className="absolute inset-0 w-full h-full object-cover object-[center_18%]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#071E36]/90 via-[#071E36]/20 to-transparent" />
-
-          {/* Crisp Bottom Editorial Founder Plate */}
-          <div className="absolute bottom-0 inset-x-0 p-8 xl:p-10 text-white">
-            <div className="max-w-lg border-l-4 border-l-[#FFD400] pl-5">
-              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400]">
-                Founder &amp; Creative Director
-              </div>
-              <div className="font-editorial text-3xl xl:text-4xl font-bold text-white mt-1 leading-tight">
-                Abigail Abanamu
-              </div>
-              <p className="text-xs xl:text-sm text-sky-100 mt-1.5 leading-relaxed">
-                Muabby&apos;s Collection — Handcrafted Footwear, Wholesale Cartons &amp; Corporate Supply across Ghana.
-              </p>
-            </div>
           </div>
         </div>
       </div>
