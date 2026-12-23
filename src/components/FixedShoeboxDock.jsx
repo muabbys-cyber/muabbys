@@ -94,6 +94,16 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
   const [catching, setCatching] = useState(false);
   const [lidWideOpen, setLidWideOpen] = useState(false);
   const [targetRect, setTargetRect] = useState(null);
+  const [viewport, setViewport] = useState(() => ({
+    vw: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    vh: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }));
+
+  useEffect(() => {
+    const onResize = () => setViewport({ vw: window.innerWidth, vh: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     if (!dropEvent) return undefined;
@@ -124,12 +134,13 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
     };
   }, [dropEvent, onFinishDrop]);
 
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const { vw, vh } = viewport;
+  const isMobile = vw < 640;
 
-  const boxWidth = vw < 640 ? 162 : 196;
-  const boxRight = vw < 640 ? 16 : 24;
-  const boxBottom = vw < 640 ? 16 : 24;
+  const boxWidth = isMobile ? 138 : 196;
+  const boxRight = isMobile ? 12 : 24;
+  const boxBottom = isMobile ? 14 : 24;
+  const boxBottomCss = isMobile ? 'calc(14px + env(safe-area-inset-bottom, 0px))' : '24px';
 
   const startX = dropEvent?.startRect
     ? dropEvent.startRect.left + dropEvent.startRect.width / 2
@@ -164,12 +175,12 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
     <>
       {/* LAYER 1 (BACK · z-[42]): Open Interior Tray + Hinged 3D Light-Blue Lid */}
       <div
-        style={{ width: boxWidth, right: boxRight, bottom: boxBottom, perspective: '700px' }}
+        style={{ width: boxWidth, right: boxRight, bottom: boxBottomCss, perspective: '700px' }}
         className="fixed z-[42] pointer-events-none select-none"
       >
         <motion.div animate={catchMotion} transition={{ duration: 0.42, ease: 'easeOut' }} className="relative">
           {/* Open Inner Box Cavity + Peeking Packed Miniatures */}
-          <div className="relative h-9 mx-1.5 bg-gradient-to-b from-[#08344F] to-[#0C4A6E] border-x border-t border-[#2B9FD9] overflow-hidden flex items-end justify-center gap-1 px-1.5 pb-1">
+          <div className="relative h-7 sm:h-9 mx-1.5 bg-gradient-to-b from-[#08344F] to-[#0C4A6E] border-x border-t border-[#2B9FD9] overflow-hidden flex items-end justify-center gap-1 px-1.5 pb-1">
             {/* Subtle Crisp Tissue Paper Lining */}
             <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-white/20 to-transparent" />
             {recentThumbs.length > 0 ? (
@@ -181,11 +192,11 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
                   initial={{ y: 14, opacity: 0 }}
                   animate={{ y: isLidOpen ? 0 : 12, opacity: isLidOpen ? 1 : 0.35 }}
                   transition={{ duration: 0.25, delay: idx * 0.04 }}
-                  className="w-7 h-7 object-cover bg-white border border-white/85 shadow-xs relative z-10"
+                  className="w-5 h-5 sm:w-7 sm:h-7 object-cover bg-white border border-white/85 shadow-xs relative z-10"
                 />
               ))
             ) : (
-              <span className="text-[9px] uppercase tracking-widest text-sky-200/75 pb-1">Empty Box</span>
+              <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-sky-200/75 pb-0.5 sm:pb-1">Empty Box</span>
             )}
           </div>
 
@@ -197,14 +208,14 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
             }}
             transition={{ type: 'spring', stiffness: 270, damping: 21 }}
             style={{ transformOrigin: 'top center', transformStyle: 'preserve-3d' }}
-            className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#3BB1EA] to-[#2B9FD9] border border-[#1B86BC] shadow-md flex flex-col items-center justify-center"
+            className="absolute top-0 left-0 right-0 h-6 sm:h-8 bg-gradient-to-b from-[#3BB1EA] to-[#2B9FD9] border border-[#1B86BC] shadow-md flex flex-col items-center justify-center"
           >
             {/* Pure Yellow Satin Ribbon Pull-Tab */}
-            <div className="w-11 h-1.5 rounded-full bg-[#FFD400] shadow-xs" />
+            <div className="w-9 sm:w-11 h-1 sm:h-1.5 rounded-full bg-[#FFD400] shadow-xs" />
           </motion.div>
 
           {/* Invisible spacer matching front wall height so back & front stay locked pixel-for-pixel */}
-          <div className="h-[60px]" />
+          <div className="h-[48px] sm:h-[60px]" />
         </motion.div>
       </div>
 
@@ -278,7 +289,7 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
 
       {/* LAYER 3 (FRONT · z-[46]): Interactive Branded Muabby's Shoebox Front Wall */}
       <div
-        style={{ width: boxWidth, right: boxRight, bottom: boxBottom }}
+        style={{ width: boxWidth, right: boxRight, bottom: boxBottomCss }}
         className="fixed z-[46]"
       >
         <motion.button
@@ -290,15 +301,15 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
           aria-label={`Open Muabby's Shoebox Bag (${count} pairs)`}
           animate={catchMotion}
           transition={{ duration: 0.42, ease: 'easeOut' }}
-          className="group relative w-full text-left cursor-pointer focus:outline-none select-none pt-7"
+          className="group relative w-full text-left cursor-pointer focus:outline-none select-none pt-5 sm:pt-7"
         >
-          {/* Floating Live Warm-Orange Pair Count Badge */}
+          {/* Floating Live Red Pair Count Badge */}
           <motion.span
             key={count}
             initial={{ scale: 1.4 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-            className="absolute top-3 -right-2.5 z-40 min-w-[26px] h-[26px] px-1.5 rounded-full bg-[#EF232A] text-white text-xs font-bold shadow-lg border-2 border-white inline-flex items-center justify-center"
+            className="absolute top-2 sm:top-3 -right-2 sm:-right-2.5 z-40 min-w-[22px] sm:min-w-[26px] h-[22px] sm:h-[26px] px-1 sm:px-1.5 rounded-full bg-[#EF232A] text-white text-[11px] sm:text-xs font-bold shadow-lg border-2 border-white inline-flex items-center justify-center"
           >
             {count}
           </motion.span>
@@ -322,22 +333,22 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
           <div className="relative bg-white border-2 border-[#2B9FD9] shadow-[0_14px_34px_rgba(12,74,110,0.24)] group-hover:shadow-[0_18px_42px_rgba(12,74,110,0.34)] transition-shadow overflow-hidden">
             {/* Subtle top inner-lip crease */}
             <div className="h-[2px] w-full bg-[#DDF2FC]" />
-            <div className="px-3 py-2 flex items-center gap-2.5">
+            <div className="px-2 py-1.5 sm:px-3 sm:py-2 flex items-center gap-2 sm:gap-2.5">
               <img
                 src="/brand/muabbys-crest.webp"
                 alt="Muabby's"
-                className="w-10 h-10 object-contain shrink-0"
+                className="w-7 h-7 sm:w-10 sm:h-10 object-contain shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <div className="font-editorial text-sm font-bold tracking-[0.12em] text-[#0C4A6E] uppercase leading-none">
+                <div className="font-editorial text-xs sm:text-sm font-bold tracking-[0.1em] sm:tracking-[0.12em] text-[#0C4A6E] uppercase leading-none">
                   SHOEBOX
                 </div>
-                <div className="text-[11px] font-bold text-[#0B2E52] mt-1 truncate">
+                <div className="text-[10px] sm:text-[11px] font-bold text-[#0B2E52] mt-0.5 sm:mt-1 truncate">
                   {count > 0 ? `GHS ${subtotal.toLocaleString()}` : 'Open Bag'}
                 </div>
               </div>
             </div>
-            <div className="h-1.5 bg-[#0C4A6E] flex">
+            <div className="h-1 sm:h-1.5 bg-[#0C4A6E] flex">
               <div className="w-1/3 bg-[#2B9FD9]" />
               <div className="w-1/3 bg-[#EF232A]" />
               <div className="w-1/3 bg-[#FFD400]" />
