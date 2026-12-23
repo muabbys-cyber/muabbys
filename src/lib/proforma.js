@@ -315,8 +315,8 @@ export function openPrintableProforma({
           : ''
       }
       <div class="totals-row">
-        <span>Delivery / Waybill</span>
-        <span>${deliveryFee > 0 ? `GHS ${Number(deliveryFee).toLocaleString()}` : 'Free / To Confirm'}</span>
+        <span>Delivery / Rider Fee</span>
+        <span>${deliveryFee > 0 ? `GHS ${Number(deliveryFee).toLocaleString()}` : 'Paid to rider on delivery'}</span>
       </div>
       <div class="totals-grand">
         <span>Total Payable</span>

@@ -1,7 +1,4 @@
-export function getGhanaDeliveryRegions(settings) {
-  const localFee = Number(settings?.delivery_fee_local ?? 35);
-  const nationFee = Number(settings?.delivery_fee_nationwide ?? 60);
-
+export function getGhanaDeliveryRegions() {
   return [
     {
       id: 'kumasi',
@@ -9,7 +6,8 @@ export function getGhanaDeliveryRegions(settings) {
       shortLabel: 'Kumasi',
       cityDefault: 'Kumasi',
       eta: 'Same-Day Rider · 2–4 hrs',
-      fee: localFee,
+      fee: 0,
+      feeLabel: 'Pay rider on delivery',
     },
     {
       id: 'accra-tema',
@@ -17,7 +15,8 @@ export function getGhanaDeliveryRegions(settings) {
       shortLabel: 'Accra / Tema',
       cityDefault: 'Accra',
       eta: 'Same-Day / Next-Day Rider',
-      fee: Math.min(nationFee, localFee + 10),
+      fee: 0,
+      feeLabel: 'Pay rider on delivery',
     },
     {
       id: 'coastal',
@@ -25,15 +24,17 @@ export function getGhanaDeliveryRegions(settings) {
       shortLabel: 'Takoradi / Cape Coast',
       cityDefault: 'Takoradi',
       eta: 'Next-Day VIP / OA Parcel',
-      fee: nationFee,
+      fee: 0,
+      feeLabel: 'Pay VIP / OA on pickup',
     },
     {
       id: 'nationwide',
       label: 'Tamale / Sunyani / Other',
       shortLabel: 'Nationwide VIP/STC',
       cityDefault: 'Tamale',
-      eta: '24–48h VIP / STC Waybill',
-      fee: nationFee,
+      eta: '24–48h VIP / STC Parcel',
+      fee: 0,
+      feeLabel: 'Pay VIP / STC on pickup',
     },
     {
       id: 'pickup',
@@ -42,6 +43,7 @@ export function getGhanaDeliveryRegions(settings) {
       cityDefault: 'Shop Pickup',
       eta: 'Ready in 1 hr · Free',
       fee: 0,
+      feeLabel: 'Free pickup',
     },
   ];
 }

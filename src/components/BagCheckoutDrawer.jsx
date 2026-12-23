@@ -161,10 +161,9 @@ export default function BagCheckoutDrawer({
       : Math.min(subtotal, Number(appliedCoupon.discount_value || 0))
     : 0;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  const freeThreshold = Number(settings?.free_delivery_threshold || 900);
-  const rawFee = selectedRegion.fee;
-  const deliveryFee = items.length === 0 || rawFee === 0 ? 0 : discountedSubtotal >= freeThreshold ? 0 : rawFee;
-  const totalAmount = discountedSubtotal + deliveryFee;
+  // Customers pay ONLY for footwear online; rider / parcel delivery fee is paid directly on delivery (Shop Pickup is Free)
+  const deliveryFee = 0;
+  const totalAmount = discountedSubtotal;
 
   const handleApplyPromo = async () => {
     setPromoMsg('');
@@ -622,7 +621,6 @@ export default function BagCheckoutDrawer({
                     <div className="grid grid-cols-2 gap-1.5 text-xs">
                       {regions.map((r) => {
                         const active = regionId === r.id;
-                        const effectiveFee = r.fee === 0 || subtotal >= freeThreshold ? 0 : r.fee;
                         return (
                           <button
                             key={r.id}
@@ -637,8 +635,8 @@ export default function BagCheckoutDrawer({
                             }`}
                           >
                             <div className="truncate">{r.shortLabel}</div>
-                            <div className="text-[11px] opacity-85">
-                              {effectiveFee === 0 ? 'Free' : `GHS ${effectiveFee}`}
+                            <div className="text-[10px] opacity-85 truncate">
+                              {r.feeLabel}
                             </div>
                           </button>
                         );
@@ -704,13 +702,13 @@ export default function BagCheckoutDrawer({
                         <span>− GHS {discountAmount}</span>
                       </div>
                     )}
-                    <div className="flex justify-between text-slate-600">
-                      <span>Delivery</span>
-                      <span>{deliveryFee === 0 ? 'Free' : `GHS ${deliveryFee}`}</span>
+                    <div className="flex justify-between text-slate-600 gap-2">
+                      <span>Delivery Fee</span>
+                      <span className="text-right font-medium text-[#0B2E52]">{selectedRegion.feeLabel}</span>
                     </div>
                     <div className="flex justify-between text-sm font-bold text-[#0B2E52] pt-1.5 border-t border-slate-200">
-                      <span>Total</span>
-                      <span>GHS {totalAmount}</span>
+                      <span>Footwear Total</span>
+                      <span>GHS {totalAmount.toLocaleString()}</span>
                     </div>
                   </div>
 

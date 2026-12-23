@@ -2250,33 +2250,6 @@ export default function AdminApp() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Local Rider Fee (GHS)</label>
-                    <input
-                      type="number"
-                      value={settings.delivery_fee_local ?? 35}
-                      onChange={(e) => setSettings({ ...settings, delivery_fee_local: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Nationwide Parcel Fee (GHS)</label>
-                    <input
-                      type="number"
-                      value={settings.delivery_fee_nationwide ?? 60}
-                      onChange={(e) => setSettings({ ...settings, delivery_fee_nationwide: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Free Delivery Above (GHS)</label>
-                    <input
-                      type="number"
-                      value={settings.free_delivery_threshold ?? 900}
-                      onChange={(e) => setSettings({ ...settings, free_delivery_threshold: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300"
-                    />
-                  </div>
-                  <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">Paystack Public Key (pk_live_...)</label>
                     <input
                       type="text"
@@ -2285,6 +2258,9 @@ export default function AdminApp() {
                       placeholder="pk_live_xxxxxxxx"
                       className="w-full px-3 py-2 text-xs border border-slate-300"
                     />
+                  </div>
+                  <div className="sm:col-span-2 p-3 bg-[#EEF8FD] border border-[#B3DFFA] text-xs text-[#0B2E52]">
+                    <strong>Delivery Fees:</strong> Customers pay only for footwear online — rider and VIP/OA/STC parcel fees are paid directly by the customer on delivery (Shop Pickup is free).
                   </div>
                 </div>
 

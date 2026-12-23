@@ -178,7 +178,7 @@ export default function Footer({
                 Same-Day &amp; Nationwide Delivery
               </h4>
               <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                Fast local rider dispatch plus nationwide parcel delivery across Ghana. Free delivery on orders above GHS {settings?.free_delivery_threshold || 900}.
+                Fast local rider delivery plus nationwide VIP / OA / STC parcel delivery across Ghana — customers pay rider or parcel fees directly on delivery.
               </p>
             </div>
           </div>

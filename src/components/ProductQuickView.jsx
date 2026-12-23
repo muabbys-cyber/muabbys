@@ -26,9 +26,8 @@ export default function ProductQuickView({
 
   if (!product) return null;
 
-  const regions = getGhanaDeliveryRegions(settings);
+  const regions = getGhanaDeliveryRegions();
   const activeRegion = regions.find((r) => r.id === regionId) || regions[0];
-  const freeThreshold = Number(settings?.free_delivery_threshold || 900);
 
   const isWholesale = mode === 'wholesale';
   const unitPrice = isWholesale ? product.wholesale_price : product.retail_price;
@@ -220,17 +219,15 @@ export default function ProductQuickView({
                 </div>
               )}
 
-              {/* Live Ghana Delivery Estimator */}
+              {/* Live Ghana Delivery Option */}
               <div className="mt-4 p-3 bg-[#F7FAFC] border border-slate-200">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0C4A6E]">
                     <MapPin className="w-3 h-3 text-[#0B2E52]" />
-                    Ghana Delivery Estimator
+                    Delivery Option
                   </span>
-                  <span className="text-[11px] font-bold text-[#0C4A6E]">
-                    {unitPrice * qty >= freeThreshold || activeRegion.fee === 0
-                      ? 'FREE'
-                      : `GHS ${activeRegion.fee}`}
+                  <span className="text-[10px] font-bold text-[#0C4A6E]">
+                    {activeRegion.feeLabel}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -251,9 +248,7 @@ export default function ProductQuickView({
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600">
                   <span>{activeRegion.eta}</span>
-                  {unitPrice * qty >= freeThreshold && activeRegion.fee > 0 && (
-                    <span className="text-emerald-700 font-semibold">Free delivery unlocked</span>
-                  )}
+                  <span className="text-[10px] text-slate-500">Paid directly on delivery</span>
                 </div>
               </div>
 

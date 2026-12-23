@@ -19,8 +19,12 @@ export function buildOrderWhatsAppUrl(settings, order) {
     }),
     '',
     `Subtotal: GHS ${order.subtotal}`,
-    `Delivery (${order.delivery_city}): ${order.delivery_fee > 0 ? `GHS ${order.delivery_fee}` : 'Free'}`,
-    `*Total: GHS ${order.total_amount}*`,
+    `Delivery (${order.delivery_city}): ${
+      String(order.delivery_city || '').toLowerCase().includes('pickup')
+        ? 'Free (Shop Pickup)'
+        : 'Paid directly to rider / parcel station on delivery'
+    }`,
+    `*Footwear Total: GHS ${order.total_amount}*`,
     `Payment: ${order.payment_method === 'paystack' ? 'Paid via Paystack' : 'Pay on Confirmation / MoMo'}`,
     '',
     `Name: ${order.customer_name}`,
