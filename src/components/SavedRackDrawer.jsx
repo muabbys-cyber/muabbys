@@ -124,7 +124,7 @@ export default function SavedRackDrawer({
                           className="flex-1 py-1.5 bg-[#2B9FD9] hover:bg-[#1B86BC] text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <ShoppingBag className="w-3 h-3" />
-                          <span>{pricingMode === 'wholesale' ? `Pack ${product.wholesale_moq}` : 'Pack EU 42'}</span>
+                          <span>{pricingMode === 'wholesale' ? `Pack ${product.wholesale_moq}` : 'Pack Size 42'}</span>
                         </button>
                         <button
                           type="button"

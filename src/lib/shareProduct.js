@@ -25,7 +25,7 @@ export function buildProductShareText(product, settings) {
     `*${product.name}* — ${storeName}`,
     preLine,
     `Retail: GHS ${product.retail_price} | Wholesale (${product.wholesale_moq || 6}+ pairs): GHS ${product.wholesale_price}/pair`,
-    `Sizes: EU ${sizes}`,
+    `Sizes: ${sizes}`,
     `Order via WhatsApp: ${phoneDisplay}`,
     '',
     `View & order here: ${url}`,

@@ -27,14 +27,39 @@ export const DEFAULT_SETTINGS = {
     import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || 'pk_test_17b10428a0b6fb96728db4434a6a3aaf1a9028f6',
   cloudinary_cloud_name: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'ipc8ez8g',
   cloudinary_upload_preset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'muabbys_assets',
+  categories: ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'],
   site_content: DEFAULT_SITE_CONTENT,
   announcement_items: [
     'WHOLESALE & RETAIL FOOTWEAR · NATIONWIDE DELIVERY',
     'SLIPPERS · SHOES · HALF SHOES · ROYAL SANDALS',
-    'WHOLESALE PACKS FROM 6 PAIRS · SIZES EU 40–46',
+    'WHOLESALE PACKS FROM 6 PAIRS · SIZES 40–46',
     'PAY VIA PAYSTACK MOMO OR ORDER DIRECTLY ON WHATSAPP',
   ],
 };
+
+export function getStoreCategories(settings, products = []) {
+  const base =
+    Array.isArray(settings?.categories) && settings.categories.length > 0
+      ? settings.categories
+      : ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
+  const seen = new Set();
+  const out = [];
+  for (const c of base) {
+    const clean = String(c || '').trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      out.push(clean);
+    }
+  }
+  for (const p of products || []) {
+    const clean = String(p?.category || '').trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      out.push(clean);
+    }
+  }
+  return out;
+}
 
 export async function fetchStoreData() {
   try {
@@ -87,9 +112,23 @@ export async function saveOrderToSupabase(orderPayload) {
       console.error('Order insert error:', error);
       return { ok: false, error: error.message };
     }
+    // Fire-and-forget Resend email alert to support@muabbys.com + customer
+    supabase.functions
+      .invoke('notify-muabbys-order', { body: { event_type: 'new_order', order: orderPayload } })
+      .catch(() => {});
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err?.message || 'Network error while saving order.' };
+  }
+}
+
+export async function sendOrderStatusEmail(order) {
+  try {
+    await supabase.functions.invoke('notify-muabbys-order', {
+      body: { event_type: 'status_update', order },
+    });
+  } catch {
+    // Non-blocking
   }
 }
 

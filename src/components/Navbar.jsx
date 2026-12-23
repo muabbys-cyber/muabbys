@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Menu, X, PackageSearch, Volume2, VolumeX, Ruler, Heart, ChevronRight, Boxes } from 'lucide-react';
 import { boutiqueAudio } from '../lib/boutiqueAudio';
-
-const CATEGORIES = ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
+import { getStoreCategories } from '../lib/supabase';
 
 export default function Navbar({
   settings,
@@ -22,6 +21,7 @@ export default function Navbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [audioMuted, setAudioMuted] = useState(() => boutiqueAudio.isMuted());
+  const navCategories = getStoreCategories(settings);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -42,7 +42,7 @@ export default function Navbar({
     : [
         'WHOLESALE & RETAIL FOOTWEAR · NATIONWIDE DELIVERY',
         'SLIPPERS · SHOES · HALF SHOES · ROYAL SANDALS',
-        'WHOLESALE PACKS FROM 6 PAIRS · SIZES EU 40–46',
+        'WHOLESALE PACKS FROM 6 PAIRS · SIZES 40–46',
       ];
 
   const handleCatClick = (cat) => {
@@ -113,7 +113,7 @@ export default function Navbar({
           >
             Shop
           </button>
-          {CATEGORIES.map((cat) => (
+          {navCategories.slice(0, 6).map((cat) => (
             <button
               key={cat}
               onClick={() => handleCatClick(cat)}
@@ -374,7 +374,7 @@ export default function Navbar({
                   <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-2">
                     Browse Footwear
                   </div>
-                  {['All', ...CATEGORIES].map((cat, idx) => {
+                  {['All', ...navCategories].map((cat, idx) => {
                     const isAct = activeCategory === cat;
                     return (
                       <motion.button
@@ -433,7 +433,7 @@ export default function Navbar({
                         : 'border-slate-200/80 text-slate-700'
                     }`}
                   >
-                    <span>Corporate &amp; Proforma Quotes</span>
+                    <span>Company &amp; Bulk Quotes</span>
                     <ChevronRight className="w-4 h-4 text-[#EF232A]" />
                   </button>
                   <button

@@ -32,7 +32,7 @@ import {
   Smartphone,
   Wallet,
 } from 'lucide-react';
-import { supabase, DEFAULT_SETTINGS } from '../lib/supabase';
+import { supabase, DEFAULT_SETTINGS, getStoreCategories, sendOrderStatusEmail } from '../lib/supabase';
 import { mergeSiteContent } from '../lib/siteContent';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { openPrintableProforma } from '../lib/proforma';
@@ -71,8 +71,8 @@ const ALLOWED_ADMIN_EMAIL = 'muabbys@gmail.com';
 const isAuthorizedAdmin = (sess) =>
   String(sess?.user?.email || '').trim().toLowerCase() === ALLOWED_ADMIN_EMAIL;
 
-const CATEGORIES = ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
-const ALL_SIZES = [39, 40, 41, 42, 43, 44, 45, 46];
+const GENDERS = ['Men', 'Ladies', 'Kids', 'Unisex'];
+const QUICK_SIZE_PRESETS = ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46'];
 
 const ORDER_STATUSES = [
   { value: 'new', label: 'New Order' },
@@ -97,13 +97,14 @@ function getPaymentBadge(status) {
 const BLANK_PRODUCT = {
   name: '',
   category: 'Slippers',
+  gender: 'Unisex',
   material: 'Handcrafted Leather',
   color: 'Blue & White',
   description: '',
   retail_price: 180,
   wholesale_price: 135,
   wholesale_moq: 6,
-  sizes: [40, 41, 42, 43, 44, 45],
+  sizes: ['40', '41', '42', '43', '44', '45'],
   image_url: '/products/slippers/slipper-17-royal-blue-white-cross.webp',
   onfoot_image_url: '',
   badge: 'New Arrival',
@@ -152,10 +153,19 @@ export default function AdminApp() {
   // Filters & Editors
   const [prodSearch, setProdSearch] = useState('');
   const [prodCatFilter, setProdCatFilter] = useState('All');
-  const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'retail' | 'wholesale' | 'corporate'
+  const [prodGenderFilter, setProdGenderFilter] = useState('All');
+  const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'retail' | 'wholesale' | 'preorder' | 'corporate'
   const [editingProduct, setEditingProduct] = useState(null);
+  const [customSizeInput, setCustomSizeInput] = useState('');
+  const [newCategoryInput, setNewCategoryInput] = useState('');
+  const [savingCategories, setSavingCategories] = useState(false);
   const [editingOrderPayment, setEditingOrderPayment] = useState(null);
   const [savingOrderPayment, setSavingOrderPayment] = useState(false);
+
+  const storeCategories = useMemo(
+    () => getStoreCategories(settings, products),
+    [settings, products]
+  );
 
   useEffect(() => {
     const applyCheckedSession = async (nextSession) => {
@@ -412,13 +422,17 @@ export default function AdminApp() {
         slug,
         name: editingProduct.name.trim(),
         category: editingProduct.category,
+        gender: GENDERS.includes(editingProduct.gender) ? editingProduct.gender : 'Unisex',
         material: editingProduct.material || 'Handcrafted Leather',
         color: editingProduct.color || 'Classic',
         description: editingProduct.description || '',
         retail_price: Number(editingProduct.retail_price) || 180,
         wholesale_price: Number(editingProduct.wholesale_price) || 135,
         wholesale_moq: Number(editingProduct.wholesale_moq) || 6,
-        sizes: editingProduct.sizes?.length ? editingProduct.sizes : [40, 41, 42, 43, 44, 45],
+        sizes:
+          Array.isArray(editingProduct.sizes) && editingProduct.sizes.length > 0
+            ? editingProduct.sizes.map((s) => String(s).trim()).filter(Boolean)
+            : ['40', '41', '42', '43', '44', '45'],
         image_url: editingProduct.image_url,
         onfoot_image_url: editingProduct.onfoot_image_url || null,
         badge: editingProduct.badge || null,
@@ -542,12 +556,67 @@ export default function AdminApp() {
     }
   }
 
+  async function handleAddCategory(e) {
+    e.preventDefault();
+    const clean = newCategoryInput.trim();
+    if (!clean) return;
+    if (storeCategories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      notify(`"${clean}" is already in your categories.`, 'error');
+      return;
+    }
+    setSavingCategories(true);
+    const nextCats = [...storeCategories, clean];
+    const { error } = await supabase
+      .from('store_settings')
+      .update({ categories: nextCats })
+      .eq('id', 1);
+    setSavingCategories(false);
+    if (error) {
+      notify(`Could not add category: ${error.message}`, 'error');
+    } else {
+      setSettings((prev) => ({ ...prev, categories: nextCats }));
+      setNewCategoryInput('');
+      notify(`Category "${clean}" added! It now shows on your homepage.`);
+    }
+  }
+
+  async function handleRemoveCategory(catName) {
+    if (storeCategories.length <= 1) {
+      notify('Keep at least 1 category active.', 'error');
+      return;
+    }
+    const usedCount = products.filter((p) => p.category === catName).length;
+    if (usedCount > 0) {
+      notify(`"${catName}" still has ${usedCount} footwear items. Reassign them first.`, 'error');
+      return;
+    }
+    const nextCats = storeCategories.filter((c) => c !== catName);
+    const { error } = await supabase
+      .from('store_settings')
+      .update({ categories: nextCats })
+      .eq('id', 1);
+    if (error) notify(`Could not remove category: ${error.message}`, 'error');
+    else {
+      setSettings((prev) => ({ ...prev, categories: nextCats }));
+      if (prodCatFilter === catName) setProdCatFilter('All');
+      notify(`Category "${catName}" removed.`);
+    }
+  }
+
   async function handleUpdateOrderStatus(orderId, fulfillment_status) {
     const { error } = await supabase.from('orders').update({ fulfillment_status }).eq('id', orderId);
     if (error) notify(`Status update failed: ${error.message}`, 'error');
     else {
+      const targetOrder = orders.find((o) => o.id === orderId);
       setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, fulfillment_status } : o)));
-      notify('Order status updated.');
+      if (targetOrder?.customer_email) {
+        sendOrderStatusEmail({ ...targetOrder, fulfillment_status });
+      }
+      notify(
+        targetOrder?.customer_email
+          ? 'Order status updated & customer notified by email.'
+          : 'Order status updated.'
+      );
     }
   }
 
@@ -671,14 +740,17 @@ export default function AdminApp() {
           : prodCatFilter === 'Pre-Order'
           ? Boolean(p.is_preorder)
           : p.category === prodCatFilter;
+      const pGender = p.gender || 'Unisex';
+      const genderOk = prodGenderFilter === 'All' || pGender === prodGenderFilter;
       const qOk =
         !q ||
         p.name.toLowerCase().includes(q) ||
         (p.color || '').toLowerCase().includes(q) ||
-        (p.material || '').toLowerCase().includes(q);
-      return catOk && qOk;
+        (p.material || '').toLowerCase().includes(q) ||
+        pGender.toLowerCase().includes(q);
+      return catOk && genderOk && qOk;
     });
-  }, [products, prodSearch, prodCatFilter]);
+  }, [products, prodSearch, prodCatFilter, prodGenderFilter]);
 
   const corporateOrders = useMemo(
     () => orders.filter((o) => String(o.order_code || '').startsWith('CORP-')),
@@ -1349,43 +1421,122 @@ export default function AdminApp() {
           {/* TAB 2: FOOTWEAR CATALOG (Mobile Cards + Desktop Table) */}
           {tab === 'catalog' && (
             <div className="space-y-4">
-              <div className="bg-white border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="relative flex-1 sm:max-w-xs">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={prodSearch}
-                    onChange={(e) => setProdSearch(e.target.value)}
-                    placeholder="Search footwear name or color..."
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 focus:outline-none focus:border-[#2B9FD9]"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {['All', ...CATEGORIES, 'Pre-Order'].map((cat) => (
+              {/* Dynamic Homepage Categories Manager */}
+              <div className="bg-white border border-slate-200 p-3.5 sm:p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-[#0B2E52]">
+                      Homepage Categories ({storeCategories.length})
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Add a new category (e.g. Heels, Sneakers, Kids, Bags) and it appears automatically on the homepage.
+                    </p>
+                  </div>
+                  <form onSubmit={handleAddCategory} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={newCategoryInput}
+                      onChange={(e) => setNewCategoryInput(e.target.value)}
+                      placeholder="New category..."
+                      className="px-2.5 py-1.5 text-xs border border-slate-300 w-36 sm:w-44 focus:outline-none focus:border-[#2B9FD9]"
+                    />
                     <button
+                      type="submit"
+                      disabled={savingCategories || !newCategoryInput.trim()}
+                      className="px-3 py-1.5 bg-[#0B2E52] hover:bg-[#071E36] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                    >
+                      + Add
+                    </button>
+                  </form>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {storeCategories.map((cat) => (
+                    <span
                       key={cat}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EEF8FD] border border-sky-200 text-[11px] font-bold text-[#0B2E52]"
+                    >
+                      <span>{cat}</span>
+                      {products.filter((p) => p.category === cat).length === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCategory(cat)}
+                          title={`Remove ${cat}`}
+                          className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 p-3.5 sm:p-4 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="relative flex-1 sm:max-w-xs">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={prodSearch}
+                      onChange={(e) => setProdSearch(e.target.value)}
+                      placeholder="Search footwear name or color..."
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 focus:outline-none focus:border-[#2B9FD9]"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    {['All', ...storeCategories, 'Pre-Order'].map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setProdCatFilter(cat)}
+                        className={`px-3 py-1.5 text-[11px] font-bold border whitespace-nowrap cursor-pointer ${
+                          prodCatFilter === cat
+                            ? cat === 'Pre-Order'
+                              ? 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52]'
+                              : 'bg-[#0B2E52] text-white border-[#0B2E52]'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomSizeInput('');
+                      setEditingProduct({
+                        ...BLANK_PRODUCT,
+                        category: storeCategories[0] || 'Slippers',
+                      });
+                    }}
+                    className="px-4 py-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New</span>
+                  </button>
+                </div>
+
+                {/* Gender Filter Bar in Admin */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                    For:
+                  </span>
+                  {['All', ...GENDERS].map((g) => (
+                    <button
+                      key={g}
                       type="button"
-                      onClick={() => setProdCatFilter(cat)}
-                      className={`px-3 py-1.5 text-[11px] font-bold border whitespace-nowrap cursor-pointer ${
-                        prodCatFilter === cat
-                          ? cat === 'Pre-Order'
-                            ? 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52]'
-                            : 'bg-[#0B2E52] text-white border-[#0B2E52]'
-                          : 'bg-white text-slate-600 border-slate-200'
+                      onClick={() => setProdGenderFilter(g)}
+                      className={`px-2.5 py-1 text-[11px] font-bold border whitespace-nowrap cursor-pointer ${
+                        prodGenderFilter === g
+                          ? 'bg-[#2B9FD9] text-white border-[#2B9FD9]'
+                          : 'bg-[#F7FAFC] text-slate-600 border-slate-200'
                       }`}
                     >
-                      {cat}
+                      {g === 'All' ? 'All Groups' : g}
                     </button>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setEditingProduct({ ...BLANK_PRODUCT })}
-                  className="px-4 py-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add New</span>
-                </button>
               </div>
 
               {dataLoading ? (
@@ -2505,7 +2656,7 @@ export default function AdminApp() {
                       onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
                       className="w-full px-3 py-2 text-xs border border-slate-300 bg-white"
                     >
-                      {CATEGORIES.map((c) => (
+                      {storeCategories.map((c) => (
                         <option key={c} value={c}>
                           {c}
                         </option>
@@ -2513,6 +2664,28 @@ export default function AdminApp() {
                     </select>
                   </div>
                   <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Shop For (Group)</label>
+                    <div className="grid grid-cols-4 gap-1">
+                      {GENDERS.map((g) => {
+                        const active = (editingProduct.gender || 'Unisex') === g;
+                        return (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() => setEditingProduct({ ...editingProduct, gender: g })}
+                            className={`py-2 text-[11px] font-bold border cursor-pointer ${
+                              active
+                                ? 'bg-[#2B9FD9] text-white border-[#2B9FD9]'
+                                : 'bg-white text-slate-600 border-slate-300'
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">Badge (Optional)</label>
                     <input
                       type="text"
@@ -2562,22 +2735,49 @@ export default function AdminApp() {
                   </div>
                 </div>
 
-                {/* Available EU Sizes */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Available EU Sizes</label>
+                {/* Available Sizes (Tap Presets OR Enter Any Custom Size!) */}
+                <div className="space-y-2.5 p-3 bg-[#F7FAFC] border border-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-[#0B2E52]">Available Shoe Sizes</label>
+                    <div className="flex items-center gap-1 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setEditingProduct({ ...editingProduct, sizes: ['28', '30', '32', '34', '35'] })}
+                        className="px-2 py-0.5 bg-white border border-slate-300 font-bold text-slate-700 hover:border-[#2B9FD9] cursor-pointer"
+                      >
+                        Kids (28–35)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingProduct({ ...editingProduct, sizes: ['36', '37', '38', '39', '40', '41'] })}
+                        className="px-2 py-0.5 bg-white border border-slate-300 font-bold text-slate-700 hover:border-[#2B9FD9] cursor-pointer"
+                      >
+                        Ladies (36–41)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingProduct({ ...editingProduct, sizes: ['40', '41', '42', '43', '44', '45', '46'] })}
+                        className="px-2 py-0.5 bg-white border border-slate-300 font-bold text-slate-700 hover:border-[#2B9FD9] cursor-pointer"
+                      >
+                        Men (40–46)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Tap Common Sizes */}
                   <div className="flex flex-wrap gap-1.5">
-                    {ALL_SIZES.map((sz) => {
-                      const active = (editingProduct.sizes || []).includes(sz);
+                    {QUICK_SIZE_PRESETS.map((sz) => {
+                      const curr = (editingProduct.sizes || []).map(String);
+                      const active = curr.includes(sz);
                       return (
                         <button
                           key={sz}
                           type="button"
                           onClick={() => {
-                            const curr = editingProduct.sizes || [];
-                            const next = active ? curr.filter((x) => x !== sz) : [...curr, sz].sort((a, b) => a - b);
+                            const next = active ? curr.filter((x) => x !== sz) : [...curr, sz];
                             setEditingProduct({ ...editingProduct, sizes: next });
                           }}
-                          className={`px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+                          className={`px-2.5 py-1 text-xs font-bold border cursor-pointer ${
                             active
                               ? 'bg-[#2B9FD9] text-white border-[#2B9FD9]'
                               : 'bg-white text-slate-600 border-slate-300'
@@ -2588,6 +2788,76 @@ export default function AdminApp() {
                       );
                     })}
                   </div>
+
+                  {/* Add Any Custom Size (e.g. 26, 47, 48, Free Size, S, M, L) */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={customSizeInput}
+                      onChange={(e) => setCustomSizeInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const parts = customSizeInput
+                            .split(/[,\s]+/)
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          if (parts.length > 0) {
+                            const curr = (editingProduct.sizes || []).map(String);
+                            const merged = Array.from(new Set([...curr, ...parts]));
+                            setEditingProduct({ ...editingProduct, sizes: merged });
+                            setCustomSizeInput('');
+                          }
+                        }
+                      }}
+                      placeholder="Custom size (e.g. 26, 47, 48, Free Size)"
+                      className="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parts = customSizeInput
+                          .split(/[,\s]+/)
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        if (parts.length === 0) return;
+                        const curr = (editingProduct.sizes || []).map(String);
+                        const merged = Array.from(new Set([...curr, ...parts]));
+                        setEditingProduct({ ...editingProduct, sizes: merged });
+                        setCustomSizeInput('');
+                      }}
+                      className="px-3 py-1.5 bg-[#0B2E52] text-white text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      + Add Size
+                    </button>
+                  </div>
+
+                  {/* Active Selected Size Chips (Removable) */}
+                  {(editingProduct.sizes || []).length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1 pt-1">
+                      <span className="text-[10px] font-semibold text-slate-500 mr-1">Selected:</span>
+                      {(editingProduct.sizes || []).map((sz) => (
+                        <span
+                          key={String(sz)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#2B9FD9] text-[11px] font-bold text-[#0B2E52]"
+                        >
+                          <span>{sz}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                sizes: (editingProduct.sizes || []).filter((x) => String(x) !== String(sz)),
+                              })
+                            }
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <X className="w-2.5 h-2.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>

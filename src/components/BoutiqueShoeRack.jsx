@@ -618,7 +618,7 @@ export default function BoutiqueShoeRack({
                   {/* EU Size Selector + Size Guide */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-semibold text-slate-700">Select EU Size</span>
+                      <span className="text-xs font-semibold text-slate-700">Select Shoe Size</span>
                       {onOpenSizeGuide && (
                         <button
                           type="button"
@@ -630,14 +630,14 @@ export default function BoutiqueShoeRack({
                         </button>
                       )}
                     </div>
-                    <div className="grid grid-cols-6 gap-1">
-                      {(activeProduct.sizes || [40, 41, 42, 43, 44, 45]).map((sz) => (
+                    <div className="flex flex-wrap gap-1">
+                      {(activeProduct.sizes || ['40', '41', '42', '43', '44', '45']).map((sz) => (
                         <button
                           key={sz}
                           type="button"
                           onClick={() => setSelectedSize(sz)}
-                          className={`py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                            selectedSize === sz
+                          className={`flex-1 min-w-[38px] px-1.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                            String(selectedSize) === String(sz)
                               ? 'border-[#2B9FD9] bg-[#EEF8FD] text-[#0C4A6E]'
                               : 'border-slate-200 text-slate-600 hover:border-slate-400'
                           }`}

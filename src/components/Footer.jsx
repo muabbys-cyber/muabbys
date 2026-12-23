@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck, Truck, Package, Phone, MapPin, Mail, Lock, Smartphone, Ruler, Clock } from 'lucide-react';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
+import { getStoreCategories } from '../lib/supabase';
 import WhatsAppLogo from './WhatsAppLogo';
 
 export default function Footer({
@@ -12,6 +13,7 @@ export default function Footer({
   canInstallApp,
   onInstallApp,
 }) {
+  const footerCategories = getStoreCategories(settings);
   return (
     <footer id="house" className="relative overflow-hidden bg-[#2B9FD9] text-white border-t-4 border-[#FFD400] pb-24 md:pb-0">
       {/* Corner-Anchored Pure Yellow & White Geometric Background Layer (Visible on Mobile & Desktop!) */}
@@ -205,7 +207,7 @@ export default function Footer({
             Footwear
           </h5>
           <ul className="space-y-2.5 text-xs text-white/90 font-medium">
-            {['Slippers', 'Shoes', 'Half Shoes', 'Sandals'].map((cat) => (
+            {footerCategories.map((cat) => (
               <li key={cat}>
                 <button
                   onClick={() => {
@@ -241,7 +243,7 @@ export default function Footer({
                 onClick={() => onNavigate?.('/corporate')}
                 className="hover:text-[#FFD400] transition-colors cursor-pointer"
               >
-                Corporate &amp; Proforma Quotes
+                Company &amp; Bulk Quotes
               </button>
             </li>
             <li>
@@ -264,7 +266,7 @@ export default function Footer({
                 className="inline-flex items-center gap-1.5 hover:text-[#FFD400] transition-colors cursor-pointer"
               >
                 <Ruler className="w-3.5 h-3.5" />
-                <span>EU / UK / CM Sizing Guide</span>
+                <span>Shoe Size Guide</span>
               </button>
             </li>
             {canInstallApp && (

@@ -573,8 +573,8 @@ export default function BagCheckoutDrawer({
                         </div>
                         <div className="text-[11px] text-slate-500 mt-1">
                           {item.mode === 'wholesale'
-                            ? `Wholesale Pack · ${item.sizeBreakdown || 'Mixed EU 40–45'}`
-                            : `Retail · Size EU ${item.size}`}
+                            ? `Wholesale Pack · ${item.sizeBreakdown || 'Mixed Sizes 40–45'}`
+                            : `Retail · Size ${item.size}`}
                         </div>
                         {item.is_preorder && (
                           <div className="mt-1 inline-block px-1.5 py-0.5 bg-[#FEFCE8] border border-[#FFD400] text-[#0B2E52] text-[10px] font-bold">

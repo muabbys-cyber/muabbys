@@ -14,7 +14,7 @@ export function buildOrderWhatsAppUrl(settings, order) {
     ...order.items.map((it, idx) => {
       const modeTag = it.mode === 'wholesale' ? `Wholesale Pack` : `Retail`;
       const preTag = it.is_preorder ? `PRE-ORDER (${it.preorder_eta || '5–7 days'}) · ` : '';
-      const sizeStr = it.sizeBreakdown ? `Sizes: ${it.sizeBreakdown}` : `EU ${it.size}`;
+      const sizeStr = it.sizeBreakdown ? `Sizes: ${it.sizeBreakdown}` : `Size ${it.size}`;
       return `${idx + 1}. ${it.name} [${preTag}${modeTag} · ${sizeStr}] — ${it.qty} pair(s) × GHS ${it.unit_price} = GHS ${it.line_total}`;
     }),
     '',
@@ -52,7 +52,7 @@ export function buildQuickProductWhatsAppUrl(settings, product, mode, size) {
         } a Wholesale Pack (${product.wholesale_moq}+ pairs) of *${product.name}*${preNote} at GHS ${price}/pair. Please share details.`
       : `Hello ${settings?.store_name || "Muabby's Collection"}, I would like to ${
           product.is_preorder ? 'pre-order' : 'order'
-        } *${product.name}*${preNote}, Size EU ${size} at GHS ${price}.`;
+        } *${product.name}*${preNote}, Size ${size} at GHS ${price}.`;
   const text = encodeURIComponent(msg);
   return phone && phone !== '233000000000'
     ? `https://wa.me/${phone}?text=${text}`

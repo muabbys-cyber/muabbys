@@ -168,7 +168,7 @@ export default function ProductQuickView({
               {!isWholesale ? (
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-800">Select EU Size</span>
+                    <span className="text-xs font-semibold text-slate-800">Select Shoe Size</span>
                     {onOpenSizeGuide && (
                       <button
                         type="button"
@@ -176,17 +176,17 @@ export default function ProductQuickView({
                         className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2B9FD9] hover:text-[#0C4A6E] underline cursor-pointer"
                       >
                         <Ruler className="w-3.5 h-3.5" />
-                        <span>EU / UK / CM Guide</span>
+                        <span>Size Guide</span>
                       </button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {(product.sizes || [40, 41, 42, 43, 44, 45]).map((sz) => (
+                    {(product.sizes || ['40', '41', '42', '43', '44', '45']).map((sz) => (
                       <button
                         key={sz}
                         onClick={() => setSize(sz)}
-                        className={`w-11 py-2 text-xs font-semibold border transition-colors ${
-                          size === sz
+                        className={`min-w-[44px] px-2.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                          String(size) === String(sz)
                             ? 'border-[#2B9FD9] bg-[#EEF8FD] text-[#0C4A6E]'
                             : 'border-slate-200 text-slate-600 hover:border-slate-400'
                         }`}
@@ -199,7 +199,7 @@ export default function ProductQuickView({
               ) : (
                 <div className="mt-4">
                   <div className="text-xs font-semibold text-slate-800 mb-2">
-                    Choose Wholesale Pack Size (Mixed EU 40–45)
+                    Choose Wholesale Pack Size (Mix Sizes Freely)
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     {[product.wholesale_moq || 6, 12, 24].map((cnt) => (
@@ -290,10 +290,10 @@ export default function ProductQuickView({
                   {product.is_preorder
                     ? isWholesale
                       ? `Pre-Order ${packQty}-Pair Pack`
-                      : `Pre-Order EU ${size}`
+                      : `Pre-Order Size ${size}`
                     : isWholesale
                     ? `Add ${packQty}-Pair Pack to Bag`
-                    : `Add EU ${size} to Bag`}
+                    : `Add Size ${size} to Bag`}
                 </span>
               </button>
 

@@ -4,9 +4,10 @@ import { Search, SlidersHorizontal, Eye, Plus, Heart, ShoppingBag, Clock } from 
 import { boutiqueAudio } from '../lib/boutiqueAudio';
 import { ProductGridSkeleton } from './Skeletons';
 import { shareProductToWhatsAppChat } from '../lib/shareProduct';
+import { getStoreCategories } from '../lib/supabase';
 import WhatsAppLogo from './WhatsAppLogo';
 
-const CATEGORIES = ['All', 'Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
+const GENDERS = ['All', 'Men', 'Ladies', 'Kids', 'Unisex'];
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
 export default function ProductGrid({
@@ -23,11 +24,17 @@ export default function ProductGrid({
   onToggleSave,
 }) {
   const [search, setSearch] = useState('');
+  const [genderFilter, setGenderFilter] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
   const [visibleCount, setVisibleCount] = useState(16);
   const [selectedSizes, setSelectedSizes] = useState({});
   const [onFootMap, setOnFootMap] = useState({});
   const [loadedImgMap, setLoadedImgMap] = useState({});
+
+  const dynamicCategories = useMemo(
+    () => ['All', ...getStoreCategories(settings, products)],
+    [settings, products]
+  );
 
   const preorderProducts = useMemo(
     () => products.filter((p) => Boolean(p.is_preorder)),
@@ -43,13 +50,21 @@ export default function ProductGrid({
           : activeCategory === 'Pre-Order'
           ? Boolean(p.is_preorder)
           : p.category === activeCategory;
+      const pGender = p.gender || 'Unisex';
+      const genderOk =
+        genderFilter === 'All'
+          ? true
+          : genderFilter === 'Unisex'
+          ? pGender === 'Unisex'
+          : pGender === genderFilter || (genderFilter !== 'Kids' && pGender === 'Unisex');
       const qOk =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
+        pGender.toLowerCase().includes(q) ||
         (p.material || '').toLowerCase().includes(q) ||
         (p.color || '').toLowerCase().includes(q);
-      return catOk && qOk;
+      return catOk && genderOk && qOk;
     });
 
     if (sortBy === 'price-asc') {
@@ -162,45 +177,75 @@ export default function ProductGrid({
           </div>
         )}
 
-        {/* Category Filter Strip */}
-        <div className="flex items-center justify-between gap-3 py-3 sm:py-5 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {[...CATEGORIES, ...(preorderProducts.length > 0 ? ['Pre-Order'] : [])].map((cat) => {
-              const count =
-                cat === 'All'
-                  ? products.length
-                  : cat === 'Pre-Order'
-                  ? preorderProducts.length
-                  : products.filter((p) => p.category === cat).length;
-              const isAct = activeCategory === cat;
+        {/* Category + Men / Ladies / Kids / Unisex Filter Strips */}
+        <div className="py-3 sm:py-5 space-y-2.5">
+          <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {[...dynamicCategories, ...(preorderProducts.length > 0 ? ['Pre-Order'] : [])].map((cat) => {
+                const count =
+                  cat === 'All'
+                    ? products.length
+                    : cat === 'Pre-Order'
+                    ? preorderProducts.length
+                    : products.filter((p) => p.category === cat).length;
+                const isAct = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => {
+                      boutiqueAudio.playShelfPickup();
+                      onSelectCategory(cat);
+                      setVisibleCount(16);
+                    }}
+                    className={`px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer ${
+                      isAct
+                        ? cat === 'Pre-Order'
+                          ? 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52] font-bold'
+                          : 'bg-[#0C4A6E] text-white border-[#0C4A6E]'
+                        : cat === 'Pre-Order'
+                        ? 'bg-[#FEFCE8] text-[#0B2E52] border-[#FFD400] hover:bg-[#FFD400]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#2B9FD9] hover:text-[#0C4A6E]'
+                    }`}
+                  >
+                    {cat} <span className="opacity-70 ml-0.5 sm:ml-1">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="hidden md:inline text-xs text-slate-500 shrink-0">
+              {pricingMode === 'wholesale'
+                ? 'Wholesale rates shown per pair (minimum 6 pairs, mix sizes freely)'
+                : 'Hover any photo & tap a size to pack straight into the shoebox'}
+            </span>
+          </div>
+
+          {/* Slim Men / Ladies / Kids / Unisex Filter Row */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+              Shop For:
+            </span>
+            {GENDERS.map((g) => {
+              const active = genderFilter === g;
               return (
                 <button
-                  key={cat}
+                  key={g}
+                  type="button"
                   onClick={() => {
                     boutiqueAudio.playShelfPickup();
-                    onSelectCategory(cat);
+                    setGenderFilter(g);
                     setVisibleCount(16);
                   }}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer ${
-                    isAct
-                      ? cat === 'Pre-Order'
-                        ? 'bg-[#FFD400] text-[#0B2E52] border-[#0B2E52] font-bold'
-                        : 'bg-[#0C4A6E] text-white border-[#0C4A6E]'
-                      : cat === 'Pre-Order'
-                      ? 'bg-[#FEFCE8] text-[#0B2E52] border-[#FFD400] hover:bg-[#FFD400]'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-[#2B9FD9] hover:text-[#0C4A6E]'
+                  className={`px-2.5 py-1 text-[11px] font-bold border whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#2B9FD9] text-white border-[#2B9FD9]'
+                      : 'bg-[#F7FAFC] text-slate-600 border-slate-200 hover:border-[#2B9FD9] hover:text-[#0B2E52]'
                   }`}
                 >
-                  {cat} <span className="opacity-70 ml-0.5 sm:ml-1">({count})</span>
+                  {g === 'All' ? 'Everyone' : g}
                 </button>
               );
             })}
           </div>
-          <span className="hidden md:inline text-xs text-slate-500 shrink-0">
-            {pricingMode === 'wholesale'
-              ? 'Wholesale rates shown per pair (minimum 6 pairs, mix EU sizes freely)'
-              : 'Hover any photo & tap an EU size to pack straight into the shoebox'}
-          </span>
         </div>
 
         {/* Editorial 1px-Bordered White Product Grid with Material Skeletons & Smooth Spring Layout Glide */}
@@ -213,6 +258,7 @@ export default function ProductGrid({
             <button
               onClick={() => {
                 setSearch('');
+                setGenderFilter('All');
                 onSelectCategory('All');
               }}
               className="mt-4 px-5 py-2.5 bg-[#2B9FD9] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
@@ -377,7 +423,7 @@ export default function ProductGrid({
                               <ShoppingBag className="w-3 h-3 text-[#EF232A]" />
                               Quick Pack to Box
                             </span>
-                            <span className="text-[#2B9FD9]">Tap EU</span>
+                            <span className="text-[#2B9FD9]">Tap Size</span>
                           </div>
                           <div className="grid grid-cols-6 gap-1">
                             {(product.sizes || [40, 41, 42, 43, 44, 45]).slice(0, 6).map((sz) => (
@@ -443,15 +489,15 @@ export default function ProductGrid({
                       </div>
 
                       <div className="space-y-1.5 sm:space-y-2">
-                        {/* Compact EU Size Picker (great for touch/mobile) */}
-                        <div className="grid grid-cols-5 gap-1">
-                          {(product.sizes || [40, 41, 42, 43, 44, 45]).slice(0, 5).map((sz) => (
+                        {/* Compact Size Picker (supports numeric & custom sizes!) */}
+                        <div className="flex flex-wrap gap-1">
+                          {(product.sizes || ['40', '41', '42', '43', '44', '45']).slice(0, 6).map((sz) => (
                             <button
                               key={sz}
                               type="button"
                               onClick={() => setSelectedSizes((s) => ({ ...s, [product.slug]: sz }))}
-                              className={`py-0.5 text-[10px] sm:text-[11px] border transition-colors cursor-pointer text-center ${
-                                chosenSize === sz
+                              className={`flex-1 min-w-[28px] px-1 py-0.5 text-[10px] sm:text-[11px] border transition-colors cursor-pointer text-center ${
+                                String(chosenSize) === String(sz)
                                   ? 'border-[#2B9FD9] bg-[#EEF8FD] text-[#0C4A6E] font-bold'
                                   : 'border-slate-200 text-slate-500 hover:border-slate-400'
                               }`}
@@ -486,7 +532,7 @@ export default function ProductGrid({
                                 : `Pre-Order · ${chosenSize}`
                               : pricingMode === 'wholesale'
                               ? `Pack ${product.wholesale_moq}`
-                              : `Add · EU ${chosenSize}`}
+                              : `Add · Size ${chosenSize}`}
                           </span>
                         </button>
                       </div>
@@ -498,14 +544,14 @@ export default function ProductGrid({
           </motion.div>
         )}
 
-        {/* Load More Control */}
+        {/* Bold High-Visibility Red "Show More Footwear" Button */}
         {visibleCount < filtered.length && (
-          <div className="mt-10 text-center">
+          <div className="mt-8 sm:mt-10 text-center">
             <button
               onClick={() => setVisibleCount((c) => c + 16)}
-              className="px-7 py-3 border border-[#0C4A6E] text-[#0C4A6E] hover:bg-[#0C4A6E] hover:text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              className="px-8 py-3.5 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] shadow-md hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
             >
-              Load More Styles ({filtered.length - visibleCount} remaining)
+              Show More Footwear ({filtered.length - visibleCount} more)
             </button>
           </div>
         )}

@@ -50,8 +50,8 @@ export function openPrintableProforma({
           <div style="font-size:11px;color:#64748b;margin-top:2px;">${escapeHtml(
             `${it.is_preorder ? `PRE-ORDER (${it.preorder_eta || '5–7 days'}) · ` : ''}${
               it.mode === 'wholesale'
-                ? `Wholesale Pack · ${it.sizeBreakdown || 'Mixed EU 40–45'}`
-                : `Retail · Size EU ${it.size || 42}`
+                ? `Wholesale Pack · ${it.sizeBreakdown || 'Mixed Sizes 40–45'}`
+                : `Retail · Size ${it.size || 42}`
             }`
           )}</div>
         </td>

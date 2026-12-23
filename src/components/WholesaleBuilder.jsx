@@ -33,7 +33,7 @@ const CARTON_TIERS = [
 
 const TRUST_GUARANTEES = [
   { icon: Video, title: 'WhatsApp Video Check', desc: 'Inspect your packed carton on video before dispatch' },
-  { icon: Layers, title: 'Mix EU 40–45 Freely', desc: 'Combine slippers, loafers, half shoes & sandals' },
+  { icon: Layers, title: 'Mix Sizes 40–45 Freely', desc: 'Combine slippers, loafers, half shoes & sandals' },
   { icon: Truck, title: 'Nationwide Waybill', desc: 'Same-day local rider + VIP / OA / STC parcel' },
   { icon: BadgePercent, title: 'Direct Workshop Pricing', desc: 'Healthy boutique resale margins built in' },
 ];
@@ -207,7 +207,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
     return Array.from(map.values()).map((entry) => {
       const breakdown = Object.entries(entry.counts)
         .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([sz, q]) => `EU ${sz}×${q}`)
+        .map(([sz, q]) => `Size ${sz}×${q}`)
         .join(', ');
       const discountedUnit = Math.round(
         entry.product.wholesale_price * (1 - currentTier.extraDiscountPct / 100)
@@ -363,7 +363,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                 </h2>
               </MaskedHeading>
               <p className="text-[11px] sm:text-sm text-sky-100/90 leading-snug sm:leading-relaxed mt-1.5 sm:mt-3 max-w-2xl">
-                Made for boutique owners, WhatsApp &amp; Instagram sellers, and wedding planners. Mix any styles in EU 40–45 inside one box and get wholesale discounts automatically.
+                Made for boutique owners, WhatsApp &amp; Instagram sellers, and wedding planners. Mix any styles in Sizes 40–45 inside one box and get wholesale discounts automatically.
               </p>
             </div>
 
@@ -417,7 +417,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                   <span className="text-[10px] sm:text-xs font-bold leading-tight">Fast-Moving Slippers</span>
                   <span className="self-start text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#EF232A] text-white whitespace-nowrap">6 Pairs</span>
                 </div>
-                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Daily leather &amp; blue-white slides (EU 40–45)</p>
+                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Daily leather &amp; blue-white slides (Sizes 40–45)</p>
               </button>
 
               <button
@@ -447,7 +447,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                   <span className="text-[10px] sm:text-xs font-bold leading-tight">Wedding &amp; Groomsmen</span>
                   <span className="self-start text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#EF232A] text-white whitespace-nowrap">6 Pairs</span>
                 </div>
-                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Matched Royal Ahenema &amp; sandals (EU 40–45)</p>
+                <p className="text-[9px] sm:text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">Matched Royal Ahenema &amp; sandals (Sizes 40–45)</p>
               </button>
             </div>
           </div>
@@ -569,7 +569,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                   className="w-full py-3.5 bg-[#2B9FD9] hover:bg-[#1B86BC] disabled:opacity-40 text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Drop EU {activeSize} into Wholesale Carton</span>
+                  <span>Drop Size {activeSize} into Wholesale Carton</span>
                 </button>
               </div>
             </div>
@@ -697,7 +697,7 @@ export default function WholesaleBuilder({ products = [], settings, onAddWholesa
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute bottom-1 left-1 bg-[#0C4A6E]/90 text-white text-[10px] font-bold px-1.5 py-0.5 leading-none">
-                          EU {slot.size}
+                          Size {slot.size}
                         </span>
                         <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center justify-center">
                           <X className="w-3 h-3" />

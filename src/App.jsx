@@ -303,7 +303,7 @@ export default function App() {
     showToast(
       isWholesale
         ? `${preLabel}Packed ${qty}-pair wholesale set of ${product.name}`
-        : `${preLabel}Packed ${product.name} (EU ${size}) in shoebox`
+        : `${preLabel}Packed ${product.name} (Size ${size}) in shoebox`
     );
   };
 
