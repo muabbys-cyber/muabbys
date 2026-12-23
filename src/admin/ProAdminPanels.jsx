@@ -82,7 +82,12 @@ export function exportOrdersToCsv(orders = []) {
  */
 export function OverviewAnalyticsCharts({ orders = [], products = [] }) {
   const activeOrders = useMemo(
-    () => orders.filter((o) => o.fulfillment_status !== 'cancelled'),
+    () =>
+      orders.filter(
+        (o) =>
+          o.fulfillment_status !== 'cancelled' &&
+          (o.payment_status === 'paid' || String(o.order_code || '').startsWith('CORP-'))
+      ),
     [orders]
   );
 

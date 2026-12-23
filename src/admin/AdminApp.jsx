@@ -616,6 +616,19 @@ export default function AdminApp() {
     }
   }
 
+  async function handleDeleteOrder(ord) {
+    if (!window.confirm(`Delete order ${ord.order_code} (${ord.customer_name})? This cannot be undone.`)) {
+      return;
+    }
+    const { error } = await supabase.from('orders').delete().eq('id', ord.id);
+    if (error) {
+      notify(`Could not delete order: ${error.message}`, 'error');
+    } else {
+      setOrders((prev) => prev.filter((o) => o.id !== ord.id));
+      notify(`Deleted order ${ord.order_code}.`);
+    }
+  }
+
   function openOrderPaymentEditor(ord) {
     if (editingOrderPayment?.id === ord.id) {
       setEditingOrderPayment(null);
@@ -775,8 +788,19 @@ export default function AdminApp() {
   const totalRevenue = useMemo(
     () =>
       orders
-        .filter((o) => o.fulfillment_status !== 'cancelled')
+        .filter((o) => o.fulfillment_status !== 'cancelled' && o.payment_status === 'paid')
         .reduce((sum, o) => sum + Number(o.total_amount || 0), 0),
+    [orders]
+  );
+
+  const pendingOrdersCount = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          o.fulfillment_status !== 'cancelled' &&
+          o.payment_status !== 'paid' &&
+          !String(o.order_code || '').startsWith('CORP-')
+      ).length,
     [orders]
   );
 
@@ -1296,11 +1320,13 @@ export default function AdminApp() {
                   <div className="text-[11px] text-slate-500 mt-1">Retail &amp; Wholesale</div>
                 </div>
                 <div className="bg-white border border-slate-200 border-t-4 border-t-[#0B2E52] p-4">
-                  <div className="text-[11px] font-semibold text-slate-500">Order Volume</div>
+                  <div className="text-[11px] font-semibold text-slate-500">Paid Revenue</div>
                   <div className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B2E52] mt-1">
                     GHS {totalRevenue.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">Active orders total</div>
+                  <div className="text-[11px] text-slate-500 mt-1">
+                    {pendingOrdersCount > 0 ? `${pendingOrdersCount} unpaid / pending` : 'Confirmed paid orders'}
+                  </div>
                 </div>
                 <div className="bg-white border border-slate-200 border-t-4 border-t-[#EF232A] p-4">
                   <div className="text-[11px] font-semibold text-slate-500">Corporate Quotes</div>
@@ -1923,6 +1949,15 @@ export default function AdminApp() {
                                 <span>WhatsApp</span>
                               </a>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(ord)}
+                              title="Delete order"
+                              className="p-1.5 border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
