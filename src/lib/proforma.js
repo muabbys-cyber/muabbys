@@ -31,7 +31,7 @@ export function openPrintableProforma({
   const storeTagline = settings?.tagline || 'Handcrafted Footwear · Wholesale & Retail Trade';
   const shopLocation = settings?.shop_location || 'Kumasi & Nationwide Ghana Delivery';
   const phone = settings?.phone_display || 'Contact via WhatsApp';
-  const email = settings?.email || 'orders@muabbys.com';
+  const email = settings?.email || 'support@muabbys.com';
 
   const escapeHtml = (str) =>
     String(str ?? '')

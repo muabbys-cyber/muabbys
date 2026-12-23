@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS = {
   tagline: 'Handcrafted Footwear · Wholesale & Retail',
   whatsapp_number: '233000000000',
   phone_display: '+233 XX XXX XXXX',
-  email: 'muabbys@gmail.com',
+  email: 'support@muabbys.com',
   shop_location: 'Ghana · Same-Day Local & Nationwide Delivery',
   instagram_handle: '@muabbyscollection',
   tiktok_handle: '@muabbyscollection',
@@ -23,7 +23,8 @@ export const DEFAULT_SETTINGS = {
   delivery_fee_nationwide: 60,
   free_delivery_threshold: 900,
   wholesale_min_pairs: 6,
-  paystack_public_key: '',
+  paystack_public_key:
+    import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || 'pk_test_17b10428a0b6fb96728db4434a6a3aaf1a9028f6',
   cloudinary_cloud_name: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'ipc8ez8g',
   cloudinary_upload_preset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'muabbys_assets',
   site_content: DEFAULT_SITE_CONTENT,
@@ -139,4 +140,66 @@ export async function uploadMediaFile(file, folder = 'uploads') {
   if (error) throw error;
   const { data } = supabase.storage.from('muabbys-media').getPublicUrl(path);
   return data.publicUrl;
+}
+
+/**
+ * Server-side Paystack verification via Supabase Edge Function `verify-paystack-payment`.
+ * Never trusts client browser callbacks — verifies status, currency (GHS), and exact amount
+ * directly against Paystack API using PAYSTACK_SECRET_KEY before marking an order PAID.
+ */
+export async function verifyPaystackOrder({ reference, orderCode, orderPayload }) {
+  try {
+    const { data, error } = await supabase.functions.invoke('verify-paystack-payment', {
+      body: { reference, orderCode, orderPayload },
+    });
+    if (error) {
+      return { ok: false, verified: false, error: error.message || 'Server verification failed.' };
+    }
+    return data || { ok: false, verified: false, error: 'Empty verification response.' };
+  } catch (err) {
+    return { ok: false, verified: false, error: String(err?.message || err) };
+  }
+}
+
+/**
+ * Direct in-page Ghana Mobile Money charge (MTN MoMo / Telecel Cash / AT Money)
+ * via Supabase Edge Function `paystack-momo-charge`.
+ */
+export async function initiateDirectMomoCharge({ phone, provider, orderCode, reference, orderPayload }) {
+  try {
+    const { data, error } = await supabase.functions.invoke('paystack-momo-charge', {
+      body: { action: 'initiate', phone, provider, orderCode, reference, orderPayload },
+    });
+    if (error) {
+      return { ok: false, fallbackToPopup: true, error: error.message || 'Could not reach Mobile Money checkout.' };
+    }
+    return data || { ok: false, fallbackToPopup: true, error: 'Empty Mobile Money response.' };
+  } catch (err) {
+    return { ok: false, fallbackToPopup: true, error: String(err?.message || err) };
+  }
+}
+
+export async function submitMomoChargeOtp({ reference, otp }) {
+  try {
+    const { data, error } = await supabase.functions.invoke('paystack-momo-charge', {
+      body: { action: 'submit_otp', reference, otp },
+    });
+    if (error) return { ok: false, error: error.message || 'Could not verify OTP code.' };
+    return data || { ok: false, error: 'Empty OTP response.' };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
+}
+
+export async function checkMomoChargeStatus(reference) {
+  if (!reference) return { ok: false, paid: false, status: 'pending' };
+  try {
+    const { data, error } = await supabase.functions.invoke('paystack-momo-charge', {
+      body: { action: 'status', reference },
+    });
+    if (error) return { ok: false, paid: false, status: 'pending' };
+    return data || { ok: false, paid: false, status: 'pending' };
+  } catch {
+    return { ok: false, paid: false, status: 'pending' };
+  }
 }
