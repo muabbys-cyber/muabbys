@@ -1,0 +1,58 @@
+[
+  {
+    "sort_order": 1,
+    "chapter_label": "01 · Lookbook Film",
+    "eyebrow": "Muabby's Collection · Wholesale & Retail",
+    "headline": "Handcrafted footwear, worn cleanly every day.",
+    "subheadline": "Crisp leather slippers, classic loafers, effortless half shoes, and royal Ghanaian Ahenema — available by the single pair or in full wholesale packs.",
+    "media_type": "image",
+    "media_url": "/products/slippers/slipper-48-black-suede-cutout-onfoot.webp",
+    "poster_url": "/products/slippers/slipper-48-black-suede-cutout-onfoot.webp",
+    "featured_product_slug": "slipper-17-royal-blue-white-cross",
+    "cta_label": "Shop Collection",
+    "cta_category": "All",
+    "active": true
+  },
+  {
+    "sort_order": 2,
+    "chapter_label": "02 · Signature Slippers",
+    "eyebrow": "48 Styles In Stock · EU 40–46",
+    "headline": "Everyday leather & woven palm slippers.",
+    "subheadline": "From our signature royal-blue & white cross slides to crisp quilted white and woven raffia — finished cleanly for comfort that lasts.",
+    "media_type": "image",
+    "media_url": "/products/slippers/slipper-17-royal-blue-white-cross.webp",
+    "poster_url": "/products/slippers/slipper-17-royal-blue-white-cross.webp",
+    "featured_product_slug": "slipper-26-navy-blue-trident-cross",
+    "cta_label": "Explore Slippers",
+    "cta_category": "Slippers",
+    "active": true
+  },
+  {
+    "sort_order": 3,
+    "chapter_label": "03 · Loafers & Half Shoes",
+    "eyebrow": "Formal & Smart-Casual Edit",
+    "headline": "Sharp loafers & effortless backless mules.",
+    "subheadline": "Chunky lug-sole patent loafers, brushed suede penny styles, and sleek horsebit half shoes built for office days, weddings, and evenings out.",
+    "media_type": "image",
+    "media_url": "/products/shoes/shoe-11-orange-croc-horsebit-chunky-loafer.webp",
+    "poster_url": "/products/shoes/shoe-11-orange-croc-horsebit-chunky-loafer.webp",
+    "featured_product_slug": "half-shoe-03-black-glossy-horsebit",
+    "cta_label": "Shop Shoes & Half Shoes",
+    "cta_category": "Shoes",
+    "active": true
+  },
+  {
+    "sort_order": 4,
+    "chapter_label": "04 · Royal Ahenema & Sandals",
+    "eyebrow": "Ghanaian Craft & Cork Comfort",
+    "headline": "Royal Adinkra sandals & double-buckle cork.",
+    "subheadline": "Hand-beaded traditional Ahenema for celebrations alongside contoured cork sandals for daily wear — retail and bulk event packs ready.",
+    "media_type": "image",
+    "media_url": "/products/sandals/sandal-05-black-gold-ahenema-royal.webp",
+    "poster_url": "/products/sandals/sandal-05-black-gold-ahenema-royal.webp",
+    "featured_product_slug": "sandal-06-emerald-gold-adinkra-ahenema",
+    "cta_label": "Shop Sandals",
+    "cta_category": "Sandals",
+    "active": true
+  }
+]

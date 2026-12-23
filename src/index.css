@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand-sky: #2B9FD9;
+  --color-brand-sky-dark: #1B86BC;
+  --color-brand-deep: #0B2E52;
+  --color-brand-navy: #0B2E52;
+  --color-brand-navy-dark: #071E36;
+  --color-brand-red: #EF232A;
+  --color-brand-red-dark: #D1171E;
+  --color-brand-red-soft: #FEF2F2;
+  --color-brand-yellow: #FFD400;
+  --color-brand-yellow-soft: #FEFCE8;
+  --color-brand-ice: #EEF8FD;
+  --color-brand-tint: #DDF2FC;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  display: inline-flex;
+  gap: 2.75rem;
+  animation: tickerScroll 28s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes reviewsScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.reviews-track {
+  display: flex;
+  width: max-content;
+  animation: reviewsScroll 36s linear infinite;
+}
+
+.reviews-marquee:hover .reviews-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .reviews-track,
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
+@keyframes skeletonSweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #EAF2F8 25%, #F6FAFD 50%, #EAF2F8 75%);
+  background-size: 200% 100%;
+  animation: skeletonSweep 1.5s ease-in-out infinite;
+}

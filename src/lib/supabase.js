@@ -1,0 +1,142 @@
+import { createClient } from '@supabase/supabase-js';
+import fallbackCatalog from '../data/catalog.json';
+import fallbackHeroSlides from '../data/heroSlides.json';
+import { DEFAULT_SITE_CONTENT, mergeSiteContent } from './siteContent';
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ygkyiqxrwxlqacmsobsn.supabase.co';
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DnuLv-Fhqp7CR5oMKHTBrw_wtHuUEdZ';
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+export const DEFAULT_SETTINGS = {
+  id: 1,
+  store_name: "Muabby's Collection",
+  tagline: 'Handcrafted Footwear · Wholesale & Retail',
+  whatsapp_number: '233000000000',
+  phone_display: '+233 XX XXX XXXX',
+  email: 'muabbys@gmail.com',
+  shop_location: 'Ghana · Same-Day Local & Nationwide Delivery',
+  instagram_handle: '@muabbyscollection',
+  tiktok_handle: '@muabbyscollection',
+  facebook_handle: "Muabby's Collection",
+  delivery_fee_local: 35,
+  delivery_fee_nationwide: 60,
+  free_delivery_threshold: 900,
+  wholesale_min_pairs: 6,
+  paystack_public_key: '',
+  cloudinary_cloud_name: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'ipc8ez8g',
+  cloudinary_upload_preset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'muabbys_assets',
+  site_content: DEFAULT_SITE_CONTENT,
+  announcement_items: [
+    'WHOLESALE & RETAIL FOOTWEAR · NATIONWIDE DELIVERY',
+    'SLIPPERS · SHOES · HALF SHOES · ROYAL SANDALS',
+    'WHOLESALE PACKS FROM 6 PAIRS · SIZES EU 40–46',
+    'PAY VIA PAYSTACK MOMO OR ORDER DIRECTLY ON WHATSAPP',
+  ],
+};
+
+export async function fetchStoreData() {
+  try {
+    const [prodRes, heroRes, setRes] = await Promise.all([
+      supabase.from('products').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+      supabase.from('hero_slides').select('*').eq('active', true).order('sort_order', { ascending: true }),
+      supabase.from('store_settings').select('*').eq('id', 1).maybeSingle(),
+    ]);
+
+    const hadError = Boolean(prodRes.error || heroRes.error || setRes.error);
+    const products = prodRes.data && prodRes.data.length > 0 ? prodRes.data : fallbackCatalog;
+    const heroSlides = heroRes.data && heroRes.data.length > 0 ? heroRes.data : fallbackHeroSlides;
+    const rawSettings = setRes.data ? { ...DEFAULT_SETTINGS, ...setRes.data } : DEFAULT_SETTINGS;
+    const settings = {
+      ...rawSettings,
+      site_content: mergeSiteContent(rawSettings.site_content),
+    };
+
+    return {
+      products,
+      heroSlides,
+      settings,
+      syncError: hadError ? 'Live shop connection had a brief hiccup — showing cached items.' : '',
+    };
+  } catch (err) {
+    console.warn('Using local fallback catalog:', err);
+    return {
+      products: fallbackCatalog,
+      heroSlides: fallbackHeroSlides,
+      settings: {
+        ...DEFAULT_SETTINGS,
+        site_content: mergeSiteContent(DEFAULT_SITE_CONTENT),
+      },
+      syncError: 'You appear to be offline — showing saved catalog preview.',
+    };
+  }
+}
+
+export function generateOrderCode() {
+  const now = new Date();
+  const yy = String(now.getFullYear()).slice(-2);
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `MC-${yy}${mm}${dd}-${rand}`;
+}
+
+export async function saveOrderToSupabase(orderPayload) {
+  try {
+    const { error } = await supabase.from('orders').insert([orderPayload]);
+    if (error) {
+      console.error('Order insert error:', error);
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Network error while saving order.' };
+  }
+}
+
+export async function trackOrderByCode(code) {
+  try {
+    const { data, error } = await supabase.rpc('track_order_by_code', { p_code: code.trim() });
+    if (error) return { data: null, error: error.message };
+    return { data: Array.isArray(data) && data.length > 0 ? data[0] : null, error: null };
+  } catch (err) {
+    return { data: null, error: err?.message || 'Could not reach tracking server.' };
+  }
+}
+
+export async function validatePromoCode(code, subtotal) {
+  const clean = String(code || '').trim().toUpperCase();
+  if (!clean) return { ok: false, error: 'Please enter a promo code.' };
+  try {
+    const { data, error } = await supabase.rpc('validate_coupon_code', {
+      p_code: clean,
+      p_subtotal: Number(subtotal || 0),
+    });
+    if (error) return { ok: false, error: error.message };
+    const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+    if (!row) return { ok: false, error: `Promo code "${clean}" is not valid or has expired.` };
+    if (Number(row.discount_amount) < 0) {
+      return {
+        ok: false,
+        error: `Code "${row.code}" requires a minimum order of GHS ${Number(row.min_order_ghs).toLocaleString()}.`,
+      };
+    }
+    return { ok: true, coupon: row };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not verify promo code right now.' };
+  }
+}
+
+export async function uploadMediaFile(file, folder = 'uploads') {
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${folder}/${safeName}`;
+  const { error } = await supabase.storage.from('muabbys-media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: true,
+    contentType: file.type || undefined,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('muabbys-media').getPublicUrl(path);
+  return data.publicUrl;
+}

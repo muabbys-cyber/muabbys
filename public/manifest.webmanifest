@@ -1,0 +1,17 @@
+{
+  "name": "Muabby's Collection — Wholesale & Retail Footwear",
+  "short_name": "Muabby's",
+  "description": "Shop handcrafted leather slippers, loafers, backless half shoes, and royal Ghanaian Ahenema sandals. Single pairs & wholesale packs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2B9FD9",
+  "icons": [
+    {
+      "src": "/brand/muabbys-logo.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

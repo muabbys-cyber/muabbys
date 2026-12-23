@@ -1,0 +1,948 @@
+import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Users,
+  Tag,
+  Plus,
+  Trash2,
+  Search,
+  MessageCircle,
+  X,
+  BarChart3,
+  ShoppingBag,
+} from 'lucide-react';
+import { cleanWhatsAppNumber } from '../lib/whatsapp';
+import { generateOrderCode } from '../lib/supabase';
+
+/**
+ * 1-Click Excel-Ready UTF-8 CSV Export for Orders & Sales
+ */
+export function exportOrdersToCsv(orders = []) {
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = [
+    'Order Code',
+    'Date',
+    'Order Type',
+    'Customer',
+    'Phone',
+    'City',
+    'Address',
+    'Items Summary',
+    'Promo Code',
+    'Discount GHS',
+    'Delivery GHS',
+    'Total GHS',
+    'Payment Method',
+    'Payment Status',
+    'Payment / Waybill Ref',
+    'Fulfillment Status',
+  ];
+
+  const rows = orders.map((o) => {
+    const itemsText = Array.isArray(o.items)
+      ? o.items.map((it) => `${it.qty}x ${it.name} (${it.sizeBreakdown || `EU ${it.size}`})`).join('; ')
+      : '';
+    return [
+      o.order_code,
+      o.created_at ? new Date(o.created_at).toLocaleString('en-GH') : '',
+      String(o.order_code || '').startsWith('CORP-') ? 'corporate' : o.order_type || 'retail',
+      o.customer_name || '',
+      o.customer_phone || '',
+      o.delivery_city || '',
+      o.delivery_address || '',
+      itemsText,
+      o.coupon_code || '',
+      Number(o.discount_amount || 0),
+      Number(o.delivery_fee || 0),
+      Number(o.total_amount || 0),
+      o.payment_method || '',
+      o.payment_status || '',
+      o.payment_reference || '',
+      o.fulfillment_status || 'new',
+    ]
+      .map(esc)
+      .join(',');
+  });
+
+  const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `muabbys-orders-${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Visual Overview Breakdown: Retail vs. Wholesale vs. Corporate + Top Footwear Categories
+ */
+export function OverviewAnalyticsCharts({ orders = [], products = [] }) {
+  const activeOrders = useMemo(
+    () => orders.filter((o) => o.fulfillment_status !== 'cancelled'),
+    [orders]
+  );
+
+  const channelBreakdown = useMemo(() => {
+    let retailRev = 0;
+    let wholesaleRev = 0;
+    let corpRev = 0;
+    let retailCount = 0;
+    let wholesaleCount = 0;
+    let corpCount = 0;
+
+    activeOrders.forEach((o) => {
+      const amt = Number(o.total_amount || 0);
+      if (String(o.order_code || '').startsWith('CORP-')) {
+        corpCount += 1;
+        corpRev += amt;
+      } else if (o.order_type === 'wholesale' || o.order_type === 'mixed') {
+        wholesaleCount += 1;
+        wholesaleRev += amt;
+      } else {
+        retailCount += 1;
+        retailRev += amt;
+      }
+    });
+
+    const maxRev = Math.max(1, retailRev, wholesaleRev, corpRev);
+    return [
+      {
+        label: 'Retail Single Pairs',
+        count: retailCount,
+        amount: retailRev,
+        pct: Math.round((retailRev / maxRev) * 100),
+        bar: 'bg-[#2B9FD9]',
+      },
+      {
+        label: 'Wholesale Cartons',
+        count: wholesaleCount,
+        amount: wholesaleRev,
+        pct: Math.round((wholesaleRev / maxRev) * 100),
+        bar: 'bg-[#0B2E52]',
+      },
+      {
+        label: 'Corporate Quotes',
+        count: corpCount,
+        amount: corpRev > 0 ? corpRev : null,
+        pct: corpRev > 0 ? Math.round((corpRev / maxRev) * 100) : Math.min(100, corpCount * 20),
+        bar: 'bg-[#EF232A]',
+      },
+    ];
+  }, [activeOrders]);
+
+  const categoryBreakdown = useMemo(() => {
+    const cats = ['Slippers', 'Shoes', 'Half Shoes', 'Sandals'];
+    const map = {};
+    cats.forEach((c) => {
+      map[c] = {
+        cat: c,
+        listed: products.filter((p) => p.category === c).length,
+        soldPairs: 0,
+        revenue: 0,
+      };
+    });
+
+    activeOrders.forEach((o) => {
+      (o.items || []).forEach((it) => {
+        const c = map[it.category] ? it.category : 'Slippers';
+        map[c].soldPairs += Number(it.qty || 0);
+        map[c].revenue += Number(it.line_total ?? (it.qty || 0) * (it.unit_price || 0));
+      });
+    });
+
+    const list = cats.map((c) => map[c]);
+    const maxVal = Math.max(1, ...list.map((x) => (x.revenue > 0 ? x.revenue : x.listed)));
+    const hasSales = list.some((x) => x.revenue > 0);
+    return { list, maxVal, hasSales };
+  }, [activeOrders, products]);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Sales Mix Bar Card */}
+      <div className="bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B2E52]">
+            <BarChart3 className="w-4 h-4 text-[#2B9FD9]" />
+            <span>Sales Channel Split</span>
+          </div>
+          <span className="text-[11px] text-slate-500">{activeOrders.length} active orders</span>
+        </div>
+
+        <div className="space-y-3.5">
+          {channelBreakdown.map((row) => (
+            <div key={row.label} className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#0B2E52]">
+                  {row.label} <span className="font-normal text-slate-500">({row.count})</span>
+                </span>
+                <span className="font-bold text-[#0B2E52]">
+                  {row.amount !== null ? `GHS ${row.amount.toLocaleString()}` : `${row.count} leads`}
+                </span>
+              </div>
+              <div className="h-2.5 w-full bg-[#EEF8FD] overflow-hidden">
+                <div
+                  className={`h-full ${row.bar} transition-all duration-500`}
+                  style={{ width: `${Math.max(row.count > 0 ? 8 : 0, row.pct)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Performance Bar Card */}
+      <div className="bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B2E52]">
+            <ShoppingBag className="w-4 h-4 text-[#2B9FD9]" />
+            <span>{categoryBreakdown.hasSales ? 'Sales by Footwear Type' : 'Catalog Stock by Category'}</span>
+          </div>
+          <span className="text-[11px] text-slate-500">
+            {categoryBreakdown.hasSales ? 'Revenue & pairs' : `${products.length} styles`}
+          </span>
+        </div>
+
+        <div className="space-y-3.5">
+          {categoryBreakdown.list.map((row) => {
+            const metric = categoryBreakdown.hasSales ? row.revenue : row.listed;
+            const pct = Math.round((metric / categoryBreakdown.maxVal) * 100);
+            return (
+              <div key={row.cat} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#0B2E52]">
+                    {row.cat} <span className="font-normal text-slate-500">({row.listed} styles)</span>
+                  </span>
+                  <span className="font-bold text-[#0B2E52]">
+                    {categoryBreakdown.hasSales
+                      ? `GHS ${row.revenue.toLocaleString()} · ${row.soldPairs} pairs`
+                      : `${row.listed} listed`}
+                  </span>
+                </div>
+                <div className="h-2.5 w-full bg-[#EEF8FD] overflow-hidden">
+                  <div
+                    className="h-full bg-[#FFD400] border-r-2 border-[#0B2E52] transition-all duration-500"
+                    style={{ width: `${Math.max(metric > 0 ? 8 : 0, pct)}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * TAB: Customers & Wholesale Resellers Directory (CRM)
+ */
+export function CustomersCrmPanel({
+  savedCustomers = [],
+  orders = [],
+  settings,
+  onAddCustomer,
+  onDeleteCustomer,
+}) {
+  const [search, setSearch] = useState('');
+  const [filterType, setFilterType] = useState('all');
+  const [showAdd, setShowAdd] = useState(false);
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    city: 'Accra',
+    customer_type: 'wholesale',
+    notes: '',
+  });
+  const [saving, setSaving] = useState(false);
+
+  // Merge saved VIP/Reseller records + auto-extracted buyers from orders
+  const directory = useMemo(() => {
+    const map = new Map();
+
+    const normPhone = (p) => String(p || '').replace(/[^\d]/g, '').slice(-9);
+
+    savedCustomers.forEach((c) => {
+      const key = normPhone(c.phone) || `saved-${c.id}`;
+      map.set(key, {
+        id: c.id,
+        saved: true,
+        name: c.name,
+        phone: c.phone,
+        email: c.email || '',
+        city: c.city || '',
+        customer_type: c.customer_type || 'retail',
+        notes: c.notes || '',
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrderAt: null,
+      });
+    });
+
+    orders.forEach((o) => {
+      const key = normPhone(o.customer_phone) || `ord-${o.customer_name}`;
+      const existing = map.get(key) || {
+        id: null,
+        saved: false,
+        name: o.customer_name || 'Shopper',
+        phone: o.customer_phone || '',
+        email: o.customer_email || '',
+        city: o.delivery_city || '',
+        customer_type: String(o.order_code || '').startsWith('CORP-')
+          ? 'corporate'
+          : o.order_type === 'wholesale' || o.order_type === 'mixed'
+          ? 'wholesale'
+          : 'retail',
+        notes: '',
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrderAt: null,
+      };
+      existing.ordersCount += 1;
+      if (o.fulfillment_status !== 'cancelled') {
+        existing.totalSpent += Number(o.total_amount || 0);
+      }
+      if (!existing.lastOrderAt || new Date(o.created_at) > new Date(existing.lastOrderAt)) {
+        existing.lastOrderAt = o.created_at;
+      }
+      map.set(key, existing);
+    });
+
+    const q = search.trim().toLowerCase();
+    return Array.from(map.values())
+      .filter((c) => {
+        const typeOk = filterType === 'all' || c.customer_type === filterType;
+        const qOk =
+          !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q) ||
+          c.city.toLowerCase().includes(q);
+        return typeOk && qOk;
+      })
+      .sort((a, b) => b.totalSpent - a.totalSpent || b.ordersCount - a.ordersCount);
+  }, [savedCustomers, orders, search, filterType]);
+
+  const submitNew = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.phone.trim()) return;
+    setSaving(true);
+    await onAddCustomer(form);
+    setSaving(false);
+    setShowAdd(false);
+    setForm({ name: '', phone: '', email: '', city: 'Accra', customer_type: 'wholesale', notes: '' });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white border border-slate-200 border-t-4 border-t-[#FFD400] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-[#0B2E52]">
+            Customers &amp; Wholesale Resellers ({directory.length})
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Tracks repeat buyers &amp; boutique resellers automatically from orders, or add VIP contacts manually.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAdd((v) => !v)}
+          className="px-4 py-2 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4 text-[#FFD400]" />
+          <span>Add VIP / Reseller</span>
+        </button>
+      </div>
+
+      {showAdd && (
+        <form onSubmit={submitNew} className="bg-white border border-[#2B9FD9] p-4 space-y-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#0B2E52]">
+            Save New VIP Customer or Boutique Reseller
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Full Name or Shop Name *"
+              className="px-3 py-2 text-xs border border-slate-300"
+            />
+            <input
+              type="tel"
+              required
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="Phone / WhatsApp *"
+              className="px-3 py-2 text-xs border border-slate-300"
+            />
+            <input
+              type="text"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              placeholder="City (Kumasi, Accra...)"
+              className="px-3 py-2 text-xs border border-slate-300"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select
+              value={form.customer_type}
+              onChange={(e) => setForm({ ...form, customer_type: e.target.value })}
+              className="px-3 py-2 text-xs border border-slate-300 bg-white"
+            >
+              <option value="wholesale">Wholesale Reseller</option>
+              <option value="corporate">Corporate Client</option>
+              <option value="retail">VIP Retail Buyer</option>
+            </select>
+            <input
+              type="text"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Notes (preferred sizes, usual order...)"
+              className="sm:col-span-2 px-3 py-2 text-xs border border-slate-300"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 bg-[#2B9FD9] hover:bg-[#1B86BC] text-white text-xs font-bold uppercase cursor-pointer"
+            >
+              {saving ? 'Saving...' : 'Save Contact'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="px-4 py-2 border border-slate-300 text-xs font-semibold text-slate-600 cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Search & Filter Row */}
+      <div className="bg-white border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, phone or city..."
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {['all', 'wholesale', 'retail', 'corporate'].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setFilterType(t)}
+              className={`px-3 py-1.5 text-[11px] font-bold uppercase border cursor-pointer ${
+                filterType === t
+                  ? 'bg-[#0B2E52] text-white border-[#0B2E52]'
+                  : 'bg-white text-slate-600 border-slate-200'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {directory.length === 0 ? (
+        <div className="bg-white border border-dashed border-slate-300 p-10 text-center space-y-2">
+          <Users className="w-10 h-10 text-slate-300 mx-auto" />
+          <div className="font-editorial text-2xl text-[#0B2E52]">No customers listed yet</div>
+          <p className="text-xs text-slate-500">
+            Buyers are added automatically on every order, or tap “Add VIP / Reseller” above.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {directory.map((c, idx) => {
+            const wa = cleanWhatsAppNumber(c.phone);
+            return (
+              <div key={c.id || idx} className="bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-[#0B2E52] truncate">{c.name}</span>
+                      <span
+                        className={`text-[9px] font-bold uppercase px-2 py-0.5 ${
+                          c.customer_type === 'wholesale'
+                            ? 'bg-[#FEFCE8] text-[#0B2E52] border border-[#FFD400]'
+                            : c.customer_type === 'corporate'
+                            ? 'bg-[#FEF2F2] text-[#EF232A] border border-rose-200'
+                            : 'bg-[#EEF8FD] text-[#0B2E52] border border-sky-200'
+                        }`}
+                      >
+                        {c.customer_type}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 mt-1">
+                      {c.phone} {c.city ? `· ${c.city}` : ''}
+                    </div>
+                    {c.notes && <div className="text-[11px] text-slate-500 mt-1">{c.notes}</div>}
+                  </div>
+                  {c.saved && c.id && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteCustomer(c.id)}
+                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      aria-label="Remove customer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <div className="text-slate-600">
+                    <strong className="text-[#0B2E52]">{c.ordersCount}</strong> orders ·{' '}
+                    <strong className="text-[#0B2E52]">GHS {c.totalSpent.toLocaleString()}</strong>
+                  </div>
+                  {wa && (
+                    <a
+                      href={`https://wa.me/${wa}?text=${encodeURIComponent(
+                        `Hello ${c.name}, warm greetings from ${settings?.store_name || "Muabby's Collection"}! We have fresh handcrafted footwear arrivals ready for you.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Follow Up</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * TAB: Promo & Discount Codes (Coupons)
+ */
+export function CouponsManagerPanel({ coupons = [], onCreateCoupon, onToggleCoupon, onDeleteCoupon }) {
+  const [form, setForm] = useState({
+    code: '',
+    discount_type: 'percent',
+    discount_value: 10,
+    min_order_ghs: 200,
+    notes: '',
+  });
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.code.trim()) return;
+    setBusy(true);
+    await onCreateCoupon({
+      code: form.code.trim().toUpperCase().replace(/\s+/g, ''),
+      discount_type: form.discount_type,
+      discount_value: Number(form.discount_value) || 10,
+      min_order_ghs: Number(form.min_order_ghs) || 0,
+      active: true,
+      notes: form.notes.trim(),
+    });
+    setBusy(false);
+    setForm({ code: '', discount_type: 'percent', discount_value: 10, min_order_ghs: 200, notes: '' });
+  };
+
+  return (
+    <div className="space-y-5">
+      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 border-t-4 border-t-[#FFD400] p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-[#0B2E52]">
+            Create Promo / Discount Code
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Shoppers enter these codes inside the Bag Checkout drawer for instant savings.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-700 mb-1">Code *</label>
+            <input
+              type="text"
+              required
+              value={form.code}
+              onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+              placeholder="e.g. XMAS15"
+              className="w-full px-3 py-2 text-xs font-bold uppercase border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-700 mb-1">Discount Type</label>
+            <select
+              value={form.discount_type}
+              onChange={(e) => setForm({ ...form, discount_type: e.target.value })}
+              className="w-full px-3 py-2 text-xs border border-slate-300 bg-white"
+            >
+              <option value="percent">% Percentage Off</option>
+              <option value="fixed">GHS Fixed Off</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              Value ({form.discount_type === 'percent' ? '%' : 'GHS'})
+            </label>
+            <input
+              type="number"
+              min="1"
+              required
+              value={form.discount_value}
+              onChange={(e) => setForm({ ...form, discount_value: e.target.value })}
+              className="w-full px-3 py-2 text-xs border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-700 mb-1">Min Order (GHS)</label>
+            <input
+              type="number"
+              min="0"
+              value={form.min_order_ghs}
+              onChange={(e) => setForm({ ...form, min_order_ghs: e.target.value })}
+              className="w-full px-3 py-2 text-xs border border-slate-300"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            placeholder="Optional note (e.g. Holiday promo or VIP reseller bonus)"
+            className="flex-1 px-3 py-2 text-xs border border-slate-300"
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            className="px-5 py-2.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-[#FFD400]" />
+            <span>{busy ? 'Creating...' : 'Create Code'}</span>
+          </button>
+        </div>
+      </form>
+
+      {coupons.length === 0 ? (
+        <div className="bg-white border border-dashed border-slate-300 p-10 text-center space-y-2">
+          <Tag className="w-9 h-9 text-slate-300 mx-auto" />
+          <div className="font-editorial text-2xl text-[#0B2E52]">No promo codes yet</div>
+          <p className="text-xs text-slate-500">Create your first discount code above (like MUABBY10).</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {coupons.map((cp) => (
+            <div key={cp.id} className="bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0B2E52] text-[#FFD400] text-xs font-bold tracking-wider">
+                    <Tag className="w-3 h-3" />
+                    <span>{cp.code}</span>
+                  </div>
+                  <div className="text-sm font-bold text-[#0B2E52] mt-2">
+                    {cp.discount_type === 'percent' ? `${cp.discount_value}% Off` : `GHS ${cp.discount_value} Off`}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    Min order: GHS {Number(cp.min_order_ghs || 0).toLocaleString()}
+                  </div>
+                  {cp.notes && <div className="text-[11px] text-slate-600 mt-1">{cp.notes}</div>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDeleteCoupon(cp.id)}
+                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                  aria-label="Delete coupon"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                <span className={`text-[11px] font-bold ${cp.active ? 'text-emerald-700' : 'text-slate-400'}`}>
+                  {cp.active ? 'Active at Checkout' : 'Paused'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onToggleCoupon(cp)}
+                  className="px-3 py-1 border border-slate-300 hover:border-[#0B2E52] text-[11px] font-bold text-[#0B2E52] cursor-pointer"
+                >
+                  {cp.active ? 'Pause' : 'Activate'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * MODAL: Manual "+ Record Sale" for Walk-In / WhatsApp / Instagram Orders
+ */
+export function RecordManualSaleModal({ open, products = [], onClose, onSaveOrder }) {
+  const [form, setForm] = useState({
+    customer_name: '',
+    customer_phone: '',
+    delivery_city: 'Kumasi',
+    delivery_address: 'Walk-in / WhatsApp Order',
+    productSlug: products[0]?.slug || '',
+    mode: 'retail',
+    size: 42,
+    qty: 1,
+    delivery_fee: 0,
+    payment_method: 'momo',
+    payment_status: 'paid',
+    notes: '',
+  });
+  const [saving, setSaving] = useState(false);
+
+  if (!open) return null;
+
+  const picked = products.find((p) => p.slug === form.productSlug) || products[0];
+  const unitPrice = picked
+    ? form.mode === 'wholesale'
+      ? Number(picked.wholesale_price)
+      : Number(picked.retail_price)
+    : 180;
+  const subtotal = unitPrice * Number(form.qty || 1);
+  const totalAmount = subtotal + Number(form.delivery_fee || 0);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.customer_name.trim() || !picked) return;
+    setSaving(true);
+    const payload = {
+      order_code: generateOrderCode().replace('MC-', 'SHOP-'),
+      order_type: form.mode,
+      customer_name: form.customer_name.trim(),
+      customer_phone: form.customer_phone.trim() || 'Walk-in',
+      delivery_city: form.delivery_city.trim() || 'Kumasi',
+      delivery_address: form.delivery_address.trim() || 'Shop Sale',
+      notes: form.notes.trim(),
+      items: [
+        {
+          id: picked.id || picked.slug,
+          slug: picked.slug,
+          name: picked.name,
+          category: picked.category,
+          mode: form.mode,
+          size: form.mode === 'wholesale' ? 'Mixed' : Number(form.size),
+          qty: Number(form.qty || 1),
+          unit_price: unitPrice,
+          line_total: subtotal,
+          image_url: picked.image_url,
+        },
+      ],
+      subtotal,
+      delivery_fee: Number(form.delivery_fee || 0),
+      total_amount: totalAmount,
+      payment_method: form.payment_method,
+      payment_status: form.payment_status,
+      fulfillment_status: form.payment_status === 'paid' ? 'confirmed' : 'new',
+    };
+    await onSaveOrder(payload);
+    setSaving(false);
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      <div
+        className="fixed inset-0 z-50 bg-[#071E36]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <motion.form
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          onSubmit={handleSubmit}
+          className="bg-white w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto border border-slate-200 shadow-2xl"
+        >
+          <div className="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+            <h3 className="font-editorial text-xl font-bold text-[#0B2E52]">
+              Record Walk-In / WhatsApp Sale
+            </h3>
+            <button type="button" onClick={onClose} className="p-1.5 border border-slate-200 cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="p-5 space-y-3.5 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Customer Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={form.customer_name}
+                  onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+                  placeholder="e.g. Kofi Mensah"
+                  className="w-full px-3 py-2 border border-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Phone / WhatsApp</label>
+                <input
+                  type="tel"
+                  value={form.customer_phone}
+                  onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
+                  placeholder="024 123 4567"
+                  className="w-full px-3 py-2 border border-slate-300"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Footwear Sold</label>
+              <select
+                value={form.productSlug}
+                onChange={(e) => setForm({ ...form, productSlug: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 bg-white"
+              >
+                {products.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {p.name} — Retail GHS {p.retail_price} / Bulk GHS {p.wholesale_price}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Sale Type</label>
+                <select
+                  value={form.mode}
+                  onChange={(e) =>
+                    setForm({ ...form, mode: e.target.value, qty: e.target.value === 'wholesale' ? 6 : 1 })
+                  }
+                  className="w-full px-2.5 py-2 border border-slate-300 bg-white"
+                >
+                  <option value="retail">Retail</option>
+                  <option value="wholesale">Wholesale</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Pairs</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={form.qty}
+                  onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">EU Size</label>
+                <input
+                  type="number"
+                  min="38"
+                  max="47"
+                  disabled={form.mode === 'wholesale'}
+                  value={form.size}
+                  onChange={(e) => setForm({ ...form, size: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300 disabled:bg-slate-100"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">City</label>
+                <input
+                  type="text"
+                  value={form.delivery_city}
+                  onChange={(e) => setForm({ ...form, delivery_city: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Delivery (GHS)</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.delivery_fee}
+                  onChange={(e) => setForm({ ...form, delivery_fee: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Method</label>
+                <select
+                  value={form.payment_method}
+                  onChange={(e) => setForm({ ...form, payment_method: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300 bg-white"
+                >
+                  <option value="momo">Mobile Money</option>
+                  <option value="cash">Cash in Shop</option>
+                  <option value="bank">Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Status</label>
+                <select
+                  value={form.payment_status}
+                  onChange={(e) => setForm({ ...form, payment_status: e.target.value })}
+                  className="w-full px-2.5 py-2 border border-slate-300 bg-white font-semibold text-[#0B2E52]"
+                >
+                  <option value="paid">Paid in Full</option>
+                  <option value="deposit">Deposit Paid</option>
+                  <option value="pending">Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Note / Waybill (Optional)</label>
+              <input
+                type="text"
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder="e.g. Paid 50% MoMo deposit, mixed EU 40–45"
+                className="w-full px-3 py-2 border border-slate-300"
+              />
+            </div>
+
+            <div className="p-3 bg-[#EEF8FD] border border-[#B3DFFA] flex items-center justify-between">
+              <span className="font-bold text-[#0B2E52]">Total Sale Recorded</span>
+              <span className="text-base font-bold text-[#0B2E52]">GHS {totalAmount.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div className="sticky bottom-0 bg-[#F7FAFC] border-t border-slate-200 px-5 py-3.5 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+            >
+              {saving ? 'Recording...' : 'Save Sale'}
+            </button>
+          </div>
+        </motion.form>
+      </div>
+    </AnimatePresence>
+  );
+}

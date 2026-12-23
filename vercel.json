@@ -1,0 +1,20 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/admin/(.*)", "destination": "/admin.html" },
+    {
+      "source": "/((?!assets/|brand/|products/|.*\\.(?:js|mjs|css|svg|png|jpg|jpeg|webp|ico|mp4|webm|json|webmanifest|xml|txt)$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

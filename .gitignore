@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.local
+.vercel
+*.log
+Minimalist Brass and Blue Display Shelves.png
