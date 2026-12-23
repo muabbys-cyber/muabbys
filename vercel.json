@@ -25,6 +25,25 @@
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet" }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "muabbys.vercel.app" }
+      ],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet" }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "muabbys.vercel.app" }
+      ],
+      "destination": "https://muabbys.com/$1",
+      "permanent": true
     }
   ],
   "rewrites": [
