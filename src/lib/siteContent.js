@@ -16,7 +16,7 @@ export const DEFAULT_SITE_CONTENT = {
       'Every style in our catalog — from clean blue-and-white daily leather slides to chunky patent church loafers and hand-beaded royal engagement Ahenema — is selected for real Ghanaian weather, daily comfort, and lasting structure.',
     founder_quote:
       'Whether a customer orders one pair for Sunday service or twenty-four mixed pairs to stock a boutique, our promise never changes: clean finishing, honest sizing, and reliable delivery.',
-    founder_attribution: "Management, Muabby's Collection",
+    founder_attribution: "Abigail · Founder, Muabby's Collection",
     mission_text:
       'Deliver cleanly finished, durable footwear nationwide with transparent retail & wholesale pricing.',
     business_hours_weekday: 'Monday – Friday: 8:30 AM – 6:30 PM',

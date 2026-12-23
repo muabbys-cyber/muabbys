@@ -794,11 +794,13 @@ export default function AdminApp() {
       <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-[#0B2E52] text-white border-r border-slate-200 sticky top-0 h-screen">
         <div className="h-1.5 w-full bg-[#FFD400]" />
         <div className="p-5 border-b border-white/10 flex items-center gap-3">
-          <div className="w-10 h-10 bg-white p-1 flex items-center justify-center shrink-0">
-            <img src="/brand/muabbys-crest.webp" alt="Logo" className="w-full h-full object-contain" />
-          </div>
+          <img
+            src="/brand/abigail-founder.jpg"
+            alt="Abigail"
+            className="w-11 h-11 rounded-full object-cover object-top border-2 border-[#FFD400] shrink-0 bg-white"
+          />
           <div className="min-w-0">
-            <div className="font-editorial text-lg font-bold leading-none truncate">Muabby's Admin</div>
+            <div className="font-editorial text-lg font-bold leading-none truncate">Welcome, Abigail</div>
             <div className="text-[10px] text-sky-200 truncate mt-1">{session.user?.email}</div>
           </div>
         </div>

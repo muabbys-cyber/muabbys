@@ -148,6 +148,20 @@ export default function ContactPage({ settings }) {
                 </div>
               </div>
 
+              <div className="flex items-center gap-3 p-3 bg-white border border-sky-200">
+                <img
+                  src="/brand/abigail-founder.jpg"
+                  alt="Abigail — Muabby's Collection"
+                  className="w-12 h-12 rounded-full object-cover object-top border-2 border-[#FFD400] shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#0B2E52]">Direct Line to Abigail &amp; Team</div>
+                  <div className="text-[11px] text-slate-600">
+                    Fast WhatsApp help for single pairs, EU sizing &amp; wholesale packs
+                  </div>
+                </div>
+              </div>
+
               <a
                 href={directWa}
                 target="_blank"

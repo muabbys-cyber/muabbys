@@ -119,13 +119,25 @@ export default function AboutPage({ settings, productCount = 72, onNavigate }) {
             <p className="text-sm text-slate-600 leading-relaxed">{company.story_p1}</p>
             <p className="text-sm text-slate-600 leading-relaxed">{company.story_p2}</p>
 
-            {/* Founder / House Commitment Block */}
-            <div className="p-5 bg-[#EEF8FD] border-l-4 border-[#2B9FD9] space-y-2">
-              <p className="font-editorial text-xl text-[#0B2E52] italic leading-snug">
-                “{company.founder_quote}”
-              </p>
-              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B2E52]">
-                — {company.founder_attribution}
+            {/* Real Founder / House Commitment Block with Abigail's Portrait */}
+            <div className="p-4 sm:p-5 bg-[#EEF8FD] border-l-4 border-[#2B9FD9] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="relative shrink-0">
+                <img
+                  src="/brand/abigail-founder.jpg"
+                  alt="Abigail — Founder of Muabby's Collection"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover object-top border-[3px] border-[#FFD400] shadow-md bg-white"
+                />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#0B2E52] text-[#FFD400] text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 whitespace-nowrap">
+                  Founder
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                <p className="font-editorial text-lg sm:text-xl text-[#0B2E52] italic leading-snug">
+                  “{company.founder_quote}”
+                </p>
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B2E52]">
+                  — {company.founder_attribution}
+                </div>
               </div>
             </div>
           </ScrollFlyIn>

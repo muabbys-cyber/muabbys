@@ -114,11 +114,14 @@ export function openCompanyProfilePdf(settings, productCount = 72) {
         </div>
       </div>
 
-      <div class="card" style="background:#F7FAFC;">
-        <div class="card-title">Corporate, Events &amp; Payment Options</div>
-        <p style="margin-bottom:0;">
-          We issue official branded <strong>Proforma Invoices</strong> for corporate procurement, wedding groomsmen runs, hotel/hospitality supply, and regional distributors. Accepted payment methods: <strong>Paystack (MTN MoMo, Telecel Cash, AT Money, Visa &amp; Mastercard)</strong>, direct Mobile Money, and Corporate Bank Transfer.
-        </p>
+      <div class="card" style="background:#F7FAFC;display:flex;align-items:center;gap:16px;">
+        <img src="${origin}/brand/abigail-founder.jpg" alt="Abigail — Founder" style="width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #FFD400;flex-shrink:0;" />
+        <div>
+          <div class="card-title">Founder’s Promise &amp; Payment Options</div>
+          <p style="margin-bottom:0;">
+            Led by <strong>Abigail</strong>, we issue official price quotes &amp; invoices for boutiques, weddings, hotels, and corporate teams across Ghana. Accepted payments: <strong>Paystack (MTN MoMo, Telecel Cash, AT Money, Visa &amp; Mastercard)</strong>, direct Mobile Money, and Bank Transfer.
+          </p>
+        </div>
       </div>
     </div>
 
