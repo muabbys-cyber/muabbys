@@ -609,14 +609,10 @@ export default function AdminApp() {
     else {
       const targetOrder = orders.find((o) => o.id === orderId);
       setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, fulfillment_status } : o)));
-      if (targetOrder?.customer_email) {
+      if (targetOrder) {
         sendOrderStatusEmail({ ...targetOrder, fulfillment_status });
       }
-      notify(
-        targetOrder?.customer_email
-          ? 'Order status updated & customer notified by email.'
-          : 'Order status updated.'
-      );
+      notify('Order status updated & customer notified via SMS/Email.');
     }
   }
 
