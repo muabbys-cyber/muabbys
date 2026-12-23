@@ -31,6 +31,8 @@ import {
   Fingerprint,
   Smartphone,
   Wallet,
+  Share,
+  PlusSquare,
 } from 'lucide-react';
 import { supabase, DEFAULT_SETTINGS, getStoreCategories, sendOrderStatusEmail } from '../lib/supabase';
 import { mergeSiteContent } from '../lib/siteContent';
@@ -148,6 +150,25 @@ export default function AdminApp() {
   const [biometricReady, setBiometricReady] = useState(() => hasLocalDevicePasskey());
   const [biometricBusy, setBiometricBusy] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('muabbys_admin_install_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isStandaloneApp] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.navigator?.standalone === true
+    );
+  });
+  const [isIosDevice] = useState(() => {
+    if (typeof navigator === 'undefined') return false;
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  });
   const [recordSaleOpen, setRecordSaleOpen] = useState(false);
 
   // Filters & Editors
@@ -284,10 +305,20 @@ export default function AdminApp() {
   }
 
   async function handleInstallAdminApp() {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      setInstallPrompt(null);
+      return;
+    }
+    setInstallGuideOpen(true);
+  }
+
+  function dismissInstallBanner() {
+    setInstallBannerDismissed(true);
+    try {
+      localStorage.setItem('muabbys_admin_install_dismissed', '1');
+    } catch {}
   }
 
   async function handleEnableAlerts() {
@@ -964,14 +995,14 @@ export default function AdminApp() {
             <Cloud className="w-3.5 h-3.5 text-[#FFD400] shrink-0" />
             <span className="truncate">Cloudinary: {settings.cloudinary_cloud_name || 'ipc8ez8g'}</span>
           </div>
-          {installPrompt && (
+          {!isStandaloneApp && (
             <button
               type="button"
               onClick={handleInstallAdminApp}
               className="w-full py-2 px-3 bg-[#FFD400] text-[#0B2E52] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#f2c900] cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5" />
-              <span>Install Admin App</span>
+              <span>{isIosDevice ? 'Install on iPhone' : 'Install Admin App'}</span>
             </button>
           )}
           <a
@@ -1123,6 +1154,19 @@ export default function AdminApp() {
                   </div>
                 </div>
                 <div className="p-4 border-t border-white/10 space-y-2">
+                  {!isStandaloneApp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleInstallAdminApp();
+                      }}
+                      className="w-full py-2.5 bg-[#FFD400] text-[#0B2E52] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Smartphone className="w-4 h-4" />
+                      <span>{isIosDevice ? 'Install on iPhone' : 'Install Phone App'}</span>
+                    </button>
+                  )}
                   <div className="text-[11px] text-sky-200 truncate">{session.user?.email}</div>
                   <button
                     type="button"
@@ -1302,6 +1346,48 @@ export default function AdminApp() {
           {/* TAB 1: OVERVIEW */}
           {tab === 'overview' && (
             <div className="space-y-5">
+              {!isStandaloneApp && !installBannerDismissed && (
+                <div className="bg-[#0B2E52] text-white border-l-4 border-l-[#FFD400] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src="/icons/admin-icon-180.png"
+                      alt="Muabby's Admin App"
+                      className="w-10 h-10 rounded-lg border border-white/20 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-bold text-white">
+                        {isIosDevice
+                          ? "Add Muabby's Shop Manager to your iPhone Home Screen"
+                          : "Install Muabby's Shop Manager as a Phone App"}
+                      </div>
+                      <div className="text-[11px] text-sky-200 mt-0.5">
+                        {isIosDevice
+                          ? 'Open fullscreen like a real app — tap the button for quick 3-step Safari instructions.'
+                          : 'Launch /admin fullscreen in 1 tap from your home screen with Face ID / fingerprint unlock.'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleInstallAdminApp}
+                      className="px-3.5 py-2 bg-[#FFD400] hover:bg-[#f2c900] text-[#0B2E52] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Smartphone className="w-3.5 h-3.5" />
+                      <span>{isIosDevice ? 'How to Install' : 'Install App'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={dismissInstallBanner}
+                      aria-label="Dismiss install banner"
+                      className="p-2 text-sky-200 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="bg-white border border-slate-200 border-t-4 border-t-[#2B9FD9] p-4">
                   <div className="text-[11px] font-semibold text-slate-500">Footwear Listed</div>
@@ -2980,6 +3066,108 @@ export default function AdminApp() {
                 </button>
               </div>
             </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* IPHONE / ANDROID INSTALL GUIDE MODAL */}
+      <AnimatePresence>
+        {installGuideOpen && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setInstallGuideOpen(false)}
+              className="fixed inset-0 bg-[#071E36]/60 backdrop-blur-[2px]"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 18 }}
+              className="relative z-10 w-full max-w-md bg-white border-t-4 border-t-[#FFD400] shadow-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 bg-[#0B2E52] text-white flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/icons/admin-icon-180.png"
+                    alt="Muabby's Admin"
+                    className="w-9 h-9 rounded-lg border border-white/20"
+                  />
+                  <div>
+                    <h3 className="text-sm font-bold">Install Shop Manager on Phone</h3>
+                    <p className="text-[11px] text-sky-200">Fullscreen Home Screen App · Free</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInstallGuideOpen(false)}
+                  className="p-1.5 text-sky-200 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4 text-xs text-slate-700">
+                <div className="bg-[#EEF8FD] border border-[#2B9FD9] p-3.5 space-y-2.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B2E52]">
+                    On iPhone (Use Safari)
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 bg-[#0B2E52] text-[#FFD400] font-bold text-[11px] flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <p>
+                      Open <strong>muabbys.com/admin</strong> in <strong>Safari</strong> (Apple only lets Safari add fullscreen apps).
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 bg-[#0B2E52] text-[#FFD400] font-bold text-[11px] flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <p className="flex items-center flex-wrap gap-1">
+                      Tap the <strong>Share</strong> icon{' '}
+                      <span className="inline-flex items-center px-1.5 py-0.5 bg-white border border-slate-300 text-[#0B2E52]">
+                        <Share className="w-3.5 h-3.5" />
+                      </span>{' '}
+                      at the bottom of Safari.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 bg-[#0B2E52] text-[#FFD400] font-bold text-[11px] flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <p className="flex items-center flex-wrap gap-1">
+                      Scroll down and tap{' '}
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-white border border-slate-300 font-bold text-[#0B2E52]">
+                        <PlusSquare className="w-3 h-3" /> Add to Home Screen
+                      </span>
+                      , then tap <strong>Add</strong>.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-[#F7FAFC] border border-slate-200 p-3.5 space-y-1.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B2E52]">
+                    On Android (Chrome)
+                  </div>
+                  <p>
+                    Tap the <strong>3 dots (⋮)</strong> at the top-right of Chrome → tap{' '}
+                    <strong>Add to Home screen</strong> or <strong>Install app</strong>.
+                  </p>
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setInstallGuideOpen(false)}
+                    className="px-5 py-2.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Got It
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
