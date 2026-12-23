@@ -2449,7 +2449,7 @@ export default function AdminApp() {
                             className="px-3 py-2 text-xs border border-slate-300 bg-white"
                           >
                             <option value="All">Button opens: All Footwear</option>
-                            {CATEGORIES.map((c) => (
+                            {storeCategories.map((c) => (
                               <option key={c} value={c}>
                                 Button opens: {c}
                               </option>
