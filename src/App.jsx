@@ -536,6 +536,7 @@ export default function App() {
         dropEvent={dropEvent}
         onFinishDrop={() => setDropEvent(null)}
         onOpenBag={() => setBagOpen(true)}
+        hidden={bagOpen || savedOpen || trackerOpen || sizeGuideOpen}
       />
 
       {/* Quick View Modal */}
@@ -583,7 +584,7 @@ export default function App() {
       <OrderTrackerModal open={trackerOpen} onClose={() => setTrackerOpen(false)} />
 
       {/* Desktop Floating Toast (parked cleanly left of the fixed Shoebox) */}
-      {toastMsg && !dropEvent && (
+      {toastMsg && !dropEvent && !bagOpen && (
         <div className="hidden md:flex fixed bottom-6 right-[230px] z-50 bg-[#0C4A6E] text-white text-xs font-medium px-4 py-3 shadow-xl border border-sky-700/40 items-center gap-3">
           <span>{toastMsg}</span>
           <button

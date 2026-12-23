@@ -88,7 +88,7 @@ function buildFlightKeyframes(startX, startY, mouthX, mouthY, insideY, size) {
  * - Middle Layer (z-[76]): Parabolic Flying Shoe dropping cleanly INSIDE the box
  * - Front Layer (z-[80]): Crisp White Branded Shoebox Front Wall + Orange Counter Badge
  */
-export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, dropEvent, onFinishDrop, onOpenBag }) {
+export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, dropEvent, onFinishDrop, onOpenBag, hidden = false }) {
   const boxRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [catching, setCatching] = useState(false);
@@ -158,12 +158,14 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
     ? { y: [0, 7, -2.5, 0], scaleX: [1, 1.055, 0.985, 1], scaleY: [1, 0.92, 1.025, 1] }
     : { y: 0, scaleX: 1, scaleY: 1 };
 
+  if (hidden) return null;
+
   return (
     <>
-      {/* LAYER 1 (BACK · z-[72]): Open Interior Tray + Hinged 3D Light-Blue Lid */}
+      {/* LAYER 1 (BACK · z-[42]): Open Interior Tray + Hinged 3D Light-Blue Lid */}
       <div
         style={{ width: boxWidth, right: boxRight, bottom: boxBottom, perspective: '700px' }}
-        className="fixed z-[72] pointer-events-none select-none"
+        className="fixed z-[42] pointer-events-none select-none"
       >
         <motion.div animate={catchMotion} transition={{ duration: 0.42, ease: 'easeOut' }} className="relative">
           {/* Open Inner Box Cavity + Peeking Packed Miniatures */}
@@ -206,10 +208,10 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
         </motion.div>
       </div>
 
-      {/* LAYER 2 (MIDDLE · z-[76]): Parabolic Flying Footwear Tucking Down Behind the Front Face */}
+      {/* LAYER 2 (MIDDLE · z-[44]): Parabolic Flying Footwear Tucking Down Behind the Front Face */}
       <AnimatePresence>
         {dropEvent && flight && (
-          <div key={dropEvent.id} aria-hidden="true" className="fixed inset-0 z-[76] pointer-events-none overflow-hidden">
+          <div key={dropEvent.id} aria-hidden="true" className="fixed inset-0 z-[44] pointer-events-none overflow-hidden">
             {/* Crisp Origin Lift Ring */}
             <motion.div
               initial={{ opacity: 0.8, scale: 0.3 }}
@@ -274,10 +276,10 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
         )}
       </AnimatePresence>
 
-      {/* LAYER 3 (FRONT · z-[80]): Interactive Branded Muabby's Shoebox Front Wall */}
+      {/* LAYER 3 (FRONT · z-[46]): Interactive Branded Muabby's Shoebox Front Wall */}
       <div
         style={{ width: boxWidth, right: boxRight, bottom: boxBottom }}
-        className="fixed z-[80]"
+        className="fixed z-[46]"
       >
         <motion.button
           ref={boxRef}
