@@ -857,84 +857,145 @@ export default function AdminApp() {
     );
   }
 
-  // PLAIN-ENGLISH LOGIN SCREEN
+  // PLAIN-ENGLISH LOGIN SCREEN (Full-bleed Abigail portrait on mobile, executive right-side showcase on desktop)
   if (!session) {
     return (
-      <div className="min-h-screen bg-[#F5F9FC] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-slate-200 border-t-4 border-t-[#FFD400] shadow-xl p-6 sm:p-8">
-          <div className="flex flex-col items-center text-center mb-6">
-            <img
-              src="/brand/muabbys-logo-full.webp"
-              alt="Muabby's Collection"
-              className="w-40 h-auto object-contain mb-3"
-            />
-            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B2E52]">
-              Shop Manager Sign In
-            </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Manage footwear, orders, corporate quotes, banners &amp; prices from phone or laptop.
-            </p>
-          </div>
+      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#071E36] lg:bg-[#F5F9FC] lg:grid lg:grid-cols-12">
+        {/* MOBILE & TABLET FULL-PAGE BACKGROUND PORTRAIT */}
+        <div className="lg:hidden fixed inset-0 z-0 pointer-events-none">
+          <img
+            src="/brand/abigail-founder.jpg"
+            alt="Abigail Abanamu — Founder, Muabby's Collection"
+            className="w-full h-full object-cover object-[center_18%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071E36] via-[#0B2E52]/65 to-[#0B2E52]/15" />
+        </div>
 
-          {authMsg && (
-            <div className="mb-4 p-3 bg-[#EEF8FD] border border-[#2B9FD9] text-xs text-[#0B2E52]">
-              {authMsg}
+        {/* LEFT COLUMN (DESKTOP) / FOREGROUND CARD (MOBILE) */}
+        <div className="relative z-10 min-h-[100dvh] lg:min-h-screen lg:col-span-5 xl:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-10 lg:bg-white lg:border-r lg:border-slate-200">
+          {/* Top Brand Header */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 bg-[#0B2E52]/90 lg:bg-[#EEF8FD] border border-white/20 lg:border-[#2B9FD9]/30 px-3 py-1.5">
+              <span className="w-2 h-2 bg-[#FFD400] shrink-0" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white lg:text-[#0B2E52]">
+                Muabby&apos;s Owner Portal
+              </span>
             </div>
-          )}
-
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 focus:outline-none focus:border-[#2B9FD9]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 focus:outline-none focus:border-[#2B9FD9]"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={authBusy}
-              className="w-full py-3 bg-[#0B2E52] hover:bg-[#071E36] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+            <a
+              href="/"
+              className="text-xs font-semibold text-white lg:text-[#2B9FD9] hover:text-[#FFD400] lg:hover:text-[#0B2E52] transition-colors bg-[#0B2E52]/75 lg:bg-transparent px-2.5 py-1 lg:p-0"
             >
-              {authBusy ? 'Signing In...' : 'Sign In to Shop Manager'}
-            </button>
-
-            {isBiometricSupported() && (
-              <button
-                type="button"
-                disabled={biometricBusy}
-                onClick={handleBiometricLogin}
-                className="w-full py-2.5 border border-[#2B9FD9] bg-[#EEF8FD] hover:bg-[#DDF2FC] text-[#0B2E52] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                <Fingerprint className="w-4 h-4 text-[#2B9FD9]" />
-                <span>
-                  {biometricBusy
-                    ? 'Verifying...'
-                    : `1-Tap Unlock with ${getBiometricLabel()}`}
-                </span>
-              </button>
-            )}
-          </form>
-
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-[11px] text-slate-500">Authorized owner login only</span>
-            <a href="/" className="text-[#2B9FD9] hover:text-[#0B2E52] font-semibold">
               ← Back to Shop
             </a>
+          </div>
+
+          {/* Sign-In Form Card */}
+          <div className="w-full max-w-md mx-auto mt-40 sm:mt-52 lg:mt-0 mb-4 lg:mb-0">
+            <div className="bg-white border border-slate-200 border-t-4 border-t-[#FFD400] shadow-2xl lg:shadow-none lg:border-slate-200 p-6 sm:p-8">
+              <div className="flex flex-col items-center lg:items-start text-center lg:text-left mb-6">
+                <img
+                  src="/brand/muabbys-logo-full.webp"
+                  alt="Muabby's Collection"
+                  className="w-36 sm:w-40 h-auto object-contain mb-3"
+                />
+                <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B2E52] leading-tight">
+                  Welcome Back, Abigail
+                </h1>
+                <p className="text-xs text-slate-500 mt-1">
+                  Sign in to manage footwear, orders, wholesale cartons &amp; corporate quotes.
+                </p>
+              </div>
+
+              {authMsg && (
+                <div className="mb-4 p-3 bg-[#EEF8FD] border border-[#2B9FD9] text-xs text-[#0B2E52]">
+                  {authMsg}
+                </div>
+              )}
+
+              <form onSubmit={handleAuthSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 bg-white focus:outline-none focus:border-[#2B9FD9]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 bg-white focus:outline-none focus:border-[#2B9FD9]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full py-3 bg-[#0B2E52] hover:bg-[#071E36] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                >
+                  {authBusy ? 'Signing In...' : 'Sign In to Shop Manager'}
+                </button>
+
+                {isBiometricSupported() && (
+                  <button
+                    type="button"
+                    disabled={biometricBusy}
+                    onClick={handleBiometricLogin}
+                    className="w-full py-2.5 border border-[#2B9FD9] bg-[#EEF8FD] hover:bg-[#DDF2FC] text-[#0B2E52] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Fingerprint className="w-4 h-4 text-[#2B9FD9]" />
+                    <span>
+                      {biometricBusy
+                        ? 'Verifying...'
+                        : `1-Tap Unlock with ${getBiometricLabel()}`}
+                    </span>
+                  </button>
+                )}
+              </form>
+
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-[11px] text-slate-500">Authorized owner login only</span>
+                <span className="text-[11px] font-semibold text-[#0B2E52]">muabbys.com</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Legal / Brand Footnote */}
+          <div className="hidden lg:flex items-center justify-between text-[11px] text-slate-400">
+            <span>© {new Date().getFullYear()} Muabby&apos;s Collection</span>
+            <span>Private Shop Manager</span>
+          </div>
+        </div>
+
+        {/* DESKTOP RIGHT SIDE: FULL-HEIGHT ABIGAIL PORTRAIT SHOWCASE */}
+        <div className="hidden lg:block lg:col-span-7 xl:col-span-7 relative min-h-screen bg-[#0B2E52] border-l-4 border-l-[#FFD400] overflow-hidden">
+          <img
+            src="/brand/abigail-founder.jpg"
+            alt="Abigail Abanamu — Founder & Creative Director, Muabby's Collection"
+            className="absolute inset-0 w-full h-full object-cover object-[center_18%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071E36]/90 via-[#071E36]/20 to-transparent" />
+
+          {/* Crisp Bottom Editorial Founder Plate */}
+          <div className="absolute bottom-0 inset-x-0 p-8 xl:p-10 text-white">
+            <div className="max-w-lg border-l-4 border-l-[#FFD400] pl-5">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400]">
+                Founder &amp; Creative Director
+              </div>
+              <div className="font-editorial text-3xl xl:text-4xl font-bold text-white mt-1 leading-tight">
+                Abigail Abanamu
+              </div>
+              <p className="text-xs xl:text-sm text-sky-100 mt-1.5 leading-relaxed">
+                Muabby&apos;s Collection — Handcrafted Footwear, Wholesale Cartons &amp; Corporate Supply across Ghana.
+              </p>
+            </div>
           </div>
         </div>
       </div>
