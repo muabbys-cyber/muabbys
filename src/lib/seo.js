@@ -31,6 +31,30 @@ const ROUTE_SEO = {
       "Talk directly with Abigail & our shop team for same-day local rider delivery, nationwide VIP/OA/STC parcel orders, size help, or wholesale bulk footwear across Ghana.",
     image: `${SITE_URL}/brand/abigail-founder.jpg`,
   },
+  '/delivery': {
+    title: "Delivery & Shipping Policy (All 16 Regions of Ghana) | Muabby's Collection",
+    description:
+      "Same-day local rider delivery in Kumasi & Accra plus next-day VIP, OA & STC parcel delivery across all 16 regions of Ghana. Customers pay rider/parcel fees directly on delivery.",
+    image: DEFAULT_OG_IMAGE,
+  },
+  '/returns': {
+    title: "Returns, Size Exchanges & Refunds Policy | Muabby's Collection Ghana",
+    description:
+      "48-hour unworn size exchange policy, wholesale carton WhatsApp video checks before dispatch, and clear Paystack / MoMo refund guidelines at Muabby's Collection.",
+    image: DEFAULT_OG_IMAGE,
+  },
+  '/privacy': {
+    title: "Privacy & Cookie Policy | Muabby's Collection Ghana",
+    description:
+      "How Muabby's Collection protects your order details under Ghana's Data Protection Act, Paystack payment security, and your cookie preferences.",
+    image: DEFAULT_OG_IMAGE,
+  },
+  '/terms': {
+    title: "Terms of Service | Muabby's Collection Ghana",
+    description:
+      "Plain-English retail, wholesale (6/12/24+ pairs), Pre-Order, and corporate order terms for Muabby's Collection (muabbys.com).",
+    image: DEFAULT_OG_IMAGE,
+  },
 };
 
 function upsertMeta(attr, key, content) {

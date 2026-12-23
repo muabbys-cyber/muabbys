@@ -10,6 +10,7 @@ export default function Footer({
   onSelectCategory,
   onOpenTracker,
   onOpenSizeGuide,
+  onOpenCookieSettings,
   canInstallApp,
   onInstallApp,
 }) {
@@ -262,6 +263,24 @@ export default function Footer({
             </li>
             <li>
               <button
+                type="button"
+                onClick={() => onNavigate?.('/delivery')}
+                className="hover:text-[#FFD400] transition-colors cursor-pointer"
+              >
+                Delivery &amp; Shipping Policy
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('/returns')}
+                className="hover:text-[#FFD400] transition-colors cursor-pointer"
+              >
+                Returns &amp; Exchanges
+              </button>
+            </li>
+            <li>
+              <button
                 onClick={onOpenSizeGuide}
                 className="inline-flex items-center gap-1.5 hover:text-[#FFD400] transition-colors cursor-pointer"
               >
@@ -330,9 +349,28 @@ export default function Footer({
       {/* Material Primary-Dark Bottom Bar */}
       <div className="relative z-10 bg-[#1B86BC]/95 border-t border-white/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/90">
-          <span className="font-medium">
-            © {new Date().getFullYear()} {settings?.store_name || "Muabby's Collection"}. All rights reserved.
-          </span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="font-medium">
+              © {new Date().getFullYear()} {settings?.store_name || "Muabby's Collection"}. All rights reserved.
+            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/85">
+              <button type="button" onClick={() => onNavigate?.('/privacy')} className="hover:text-[#FFD400] underline-offset-2 hover:underline cursor-pointer">
+                Privacy Policy
+              </button>
+              <button type="button" onClick={() => onNavigate?.('/terms')} className="hover:text-[#FFD400] underline-offset-2 hover:underline cursor-pointer">
+                Terms of Service
+              </button>
+              <button type="button" onClick={() => onNavigate?.('/delivery')} className="hover:text-[#FFD400] underline-offset-2 hover:underline cursor-pointer">
+                Delivery
+              </button>
+              <button type="button" onClick={() => onNavigate?.('/returns')} className="hover:text-[#FFD400] underline-offset-2 hover:underline cursor-pointer">
+                Returns
+              </button>
+              <button type="button" onClick={onOpenCookieSettings} className="hover:text-[#FFD400] underline-offset-2 hover:underline cursor-pointer">
+                Cookie Settings
+              </button>
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
             <span className="px-2.5 py-1 rounded bg-[#FFCC00] text-slate-950 shadow-2xs">MTN MoMo</span>
             <span className="px-2.5 py-1 rounded bg-[#E60000] text-white shadow-2xs">Telecel Cash</span>

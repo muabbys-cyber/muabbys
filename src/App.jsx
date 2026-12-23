@@ -19,6 +19,8 @@ import CorporateBannerStrip from './components/CorporateBannerStrip';
 import AboutPage from './pages/AboutPage';
 import CorporateTradePage from './pages/CorporateTradePage';
 import ContactPage from './pages/ContactPage';
+import PolicyPage from './pages/PolicyPage';
+import CookieConsentBanner from './components/CookieConsentBanner';
 import ProductQuickView from './components/ProductQuickView';
 import SizeGuideModal from './components/SizeGuideModal';
 import BagCheckoutDrawer from './components/BagCheckoutDrawer';
@@ -37,7 +39,9 @@ const ROOM_IDS = ['top', 'shoe-rack', 'occasions', 'collection', 'craft', 'whole
 
 function normalizePath(p) {
   const clean = (p || '/').replace(/\/+$/, '') || '/';
-  return ['/about', '/corporate', '/contact'].includes(clean) ? clean : '/';
+  return ['/about', '/corporate', '/contact', '/delivery', '/returns', '/privacy', '/terms'].includes(clean)
+    ? clean
+    : '/';
 }
 
 export default function App() {
@@ -56,6 +60,7 @@ export default function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
   const [activeRoom, setActiveRoom] = useState('top');
   const [dropEvent, setDropEvent] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
@@ -408,6 +413,11 @@ export default function App() {
           />
         ) : currentPath === '/contact' ? (
           <ContactPage settings={settings} />
+        ) : currentPath === '/delivery' ||
+          currentPath === '/returns' ||
+          currentPath === '/privacy' ||
+          currentPath === '/terms' ? (
+          <PolicyPage currentPath={currentPath} settings={settings} onNavigate={navigateTo} />
         ) : (
           <>
             <HeroCarousel
@@ -525,6 +535,7 @@ export default function App() {
         }}
         onOpenTracker={() => setTrackerOpen(true)}
         onOpenSizeGuide={() => setSizeGuideOpen(true)}
+        onOpenCookieSettings={() => setCookiePrefsOpen(true)}
         canInstallApp={Boolean(deferredInstallPrompt)}
         onInstallApp={handleInstallApp}
       />
@@ -583,6 +594,13 @@ export default function App() {
 
       {/* Customer Order Tracker Modal */}
       <OrderTrackerModal open={trackerOpen} onClose={() => setTrackerOpen(false)} />
+
+      {/* Full-Width Smooth Bottom Fly-In Cookie Consent Banner */}
+      <CookieConsentBanner
+        onNavigate={navigateTo}
+        forceOpen={cookiePrefsOpen}
+        onCloseForce={() => setCookiePrefsOpen(false)}
+      />
 
       {/* Desktop Floating Toast (parked cleanly left of the fixed Shoebox) */}
       {toastMsg && !dropEvent && !bagOpen && (
