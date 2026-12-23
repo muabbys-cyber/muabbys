@@ -175,8 +175,8 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
     <>
       {/* LAYER 1 (BACK · z-[42]): Open Interior Tray + Hinged 3D Light-Blue Lid */}
       <div
-        style={{ width: boxWidth, right: boxRight, bottom: boxBottomCss, perspective: '700px' }}
-        className="fixed z-[42] pointer-events-none select-none"
+        style={{ bottom: boxBottomCss, perspective: '700px' }}
+        className="fixed right-3 sm:right-6 w-[138px] sm:w-[196px] z-[42] pointer-events-none select-none"
       >
         <motion.div animate={catchMotion} transition={{ duration: 0.42, ease: 'easeOut' }} className="relative">
           {/* Open Inner Box Cavity + Peeking Packed Miniatures */}
@@ -289,8 +289,8 @@ export default function FixedShoeboxDock({ items = [], count = 0, subtotal = 0, 
 
       {/* LAYER 3 (FRONT · z-[46]): Interactive Branded Muabby's Shoebox Front Wall */}
       <div
-        style={{ width: boxWidth, right: boxRight, bottom: boxBottomCss }}
-        className="fixed z-[46]"
+        style={{ bottom: boxBottomCss }}
+        className="fixed right-3 sm:right-6 w-[138px] sm:w-[196px] z-[46]"
       >
         <motion.button
           ref={boxRef}

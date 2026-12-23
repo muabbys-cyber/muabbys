@@ -12,126 +12,127 @@ export default function Footer({
 }) {
   return (
     <footer id="house" className="relative overflow-hidden bg-[#2B9FD9] text-white border-t-4 border-[#FFD400] pb-24 md:pb-0">
-      {/* Aesthetic Low-Opacity Blurred + Crisp Geometric Background Layer */}
+      {/* Corner-Anchored Pure Yellow & White Geometric Background Layer (Visible on Mobile & Desktop!) */}
       <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
-        {/* Softly Feathered Pure Yellow & White Architectural Shapes */}
+        {/* TOP-LEFT CORNER: Rotated Pure White & Pure Yellow Squares (Soft + Crisp Wireframes) */}
         <svg
-          viewBox="0 0 1440 620"
-          preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 w-full h-full opacity-[0.16] blur-[0.5px]"
+          viewBox="0 0 360 360"
+          className="absolute top-0 left-0 w-[230px] sm:w-[360px] h-auto"
         >
-          {/* Top-Left Rounded Geometric Frames (White + Yellow) */}
-          <rect
-            x="-70"
-            y="-95"
-            width="250"
-            height="250"
-            rx="42"
-            transform="rotate(42 55 30)"
-            fill="#FFFFFF"
-          />
-          <rect
-            x="95"
-            y="-70"
-            width="165"
-            height="165"
-            rx="30"
-            transform="rotate(42 177 12)"
-            fill="#FFD400"
-          />
-          {/* Bottom-Right Clustered Hexagons (White + Yellow) */}
-          <polygon
-            points="1260,340 1345,388 1345,486 1260,534 1175,486 1175,388"
-            fill="#FFFFFF"
-          />
-          <polygon
-            points="1370,445 1445,488 1445,574 1370,618 1295,574 1295,488"
-            fill="#FFD400"
-          />
-          <polygon
-            points="1125,470 1192,508 1192,585 1125,623 1058,585 1058,508"
-            fill="#FFD400"
-            opacity="0.85"
-          />
-          <polygon
-            points="1355,255 1412,288 1412,354 1355,387 1298,354 1298,288"
-            fill="#FFFFFF"
-            opacity="0.85"
-          />
+          <g className="opacity-[0.18] blur-[0.5px]">
+            <rect
+              x="-55"
+              y="-65"
+              width="195"
+              height="195"
+              rx="34"
+              transform="rotate(42 42 32)"
+              fill="#FFFFFF"
+            />
+            <rect
+              x="92"
+              y="-48"
+              width="130"
+              height="130"
+              rx="24"
+              transform="rotate(42 157 17)"
+              fill="#FFD400"
+            />
+          </g>
+          <g className="opacity-[0.3]">
+            <rect
+              x="16"
+              y="42"
+              width="112"
+              height="112"
+              rx="20"
+              transform="rotate(42 72 98)"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+            />
+            <rect
+              x="145"
+              y="18"
+              width="72"
+              height="72"
+              rx="14"
+              transform="rotate(42 181 54)"
+              fill="none"
+              stroke="#FFD400"
+              strokeWidth="2.2"
+            />
+            <rect
+              x="-24"
+              y="195"
+              width="86"
+              height="86"
+              rx="16"
+              transform="rotate(42 19 238)"
+              fill="none"
+              stroke="#FFD400"
+              strokeWidth="2.2"
+            />
+          </g>
         </svg>
 
-        {/* Crisp Pure Yellow & White Geometric Linework (Zero Blur) */}
+        {/* BOTTOM-RIGHT CORNER: Clustered Pure White & Pure Yellow Hexagons + Wireframes */}
         <svg
-          viewBox="0 0 1440 620"
-          preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 w-full h-full opacity-[0.26]"
+          viewBox="0 0 460 400"
+          className="absolute bottom-0 right-0 w-[265px] sm:w-[460px] h-auto"
         >
-          {/* Top-Left Thin Rotated Square Outlines */}
-          <rect
-            x="10"
-            y="45"
-            width="135"
-            height="135"
-            rx="22"
-            transform="rotate(42 77 112)"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-          />
-          <rect
-            x="155"
-            y="10"
-            width="86"
-            height="86"
-            rx="16"
-            transform="rotate(42 198 53)"
-            fill="none"
-            stroke="#FFD400"
-            strokeWidth="2"
-          />
-          <rect
-            x="-45"
-            y="245"
-            width="110"
-            height="110"
-            rx="20"
-            transform="rotate(42 10 300)"
-            fill="none"
-            stroke="#FFD400"
-            strokeWidth="2.2"
-          />
-
-          {/* Bottom-Right Crisp Hexagon Wireframes */}
-          <polygon
-            points="1195,250 1248,280 1248,340 1195,370 1142,340 1142,280"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-          />
-          <polygon
-            points="1080,385 1122,409 1122,457 1080,481 1038,457 1038,409"
-            fill="none"
-            stroke="#FFD400"
-            strokeWidth="2"
-          />
-          <polygon
-            points="1325,355 1388,391 1388,463 1325,499 1262,463 1262,391"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-          />
-          <polygon
-            points="995,500 1028,519 1028,557 995,576 962,557 962,519"
-            fill="none"
-            stroke="#FFD400"
-            strokeWidth="2.2"
-          />
-          <polygon
-            points="1220,490 1268,518 1268,574 1220,602 1172,574 1172,518"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-          />
+          <g className="opacity-[0.18] blur-[0.5px]">
+            <polygon
+              points="280,120 365,168 365,266 280,314 195,266 195,168"
+              fill="#FFFFFF"
+            />
+            <polygon
+              points="390,225 465,268 465,354 390,398 315,354 315,268"
+              fill="#FFD400"
+            />
+            <polygon
+              points="145,250 212,288 212,365 145,403 78,365 78,288"
+              fill="#FFD400"
+              opacity="0.88"
+            />
+            <polygon
+              points="375,35 432,68 432,134 375,167 318,134 318,68"
+              fill="#FFFFFF"
+              opacity="0.85"
+            />
+          </g>
+          <g className="opacity-[0.3]">
+            <polygon
+              points="215,30 268,60 268,120 215,150 162,120 162,60"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.4"
+            />
+            <polygon
+              points="100,165 142,189 142,237 100,261 58,237 58,189"
+              fill="none"
+              stroke="#FFD400"
+              strokeWidth="2.2"
+            />
+            <polygon
+              points="345,135 408,171 408,243 345,279 282,243 282,171"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+            />
+            <polygon
+              points="40,285 74,304 74,342 40,361 6,342 6,304"
+              fill="none"
+              stroke="#FFD400"
+              strokeWidth="2.2"
+            />
+            <polygon
+              points="240,270 288,298 288,354 240,382 192,354 192,298"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+            />
+          </g>
         </svg>
       </div>
 

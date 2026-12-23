@@ -35,67 +35,65 @@ export default function AboutPage({ settings, productCount = 72, onNavigate }) {
 
   return (
     <div className="bg-white">
-      {/* Executive Deep-Navy Corporate Header */}
+      {/* Executive Deep-Navy Corporate Header (Compact Side-by-Side on Mobile & Desktop!) */}
       <section className="relative overflow-hidden bg-[#0B2E52] text-white border-b-4 border-[#FFD400]">
         <svg
           aria-hidden="true"
-          viewBox="0 0 1440 360"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full opacity-[0.14]"
+          viewBox="0 0 360 320"
+          className="pointer-events-none select-none absolute top-0 right-0 w-[200px] sm:w-[360px] h-auto opacity-[0.16]"
         >
-          <polygon points="1240,20 1320,66 1320,158 1240,204 1160,158 1160,66" fill="#2B9FD9" />
-          <polygon points="1345,115 1415,155 1415,235 1345,275 1275,235 1275,155" fill="#FFD400" />
-          <rect x="-40" y="190" width="160" height="160" rx="28" transform="rotate(42 40 270)" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+          <polygon points="180,20 260,66 260,158 180,204 100,158 100,66" fill="#2B9FD9" />
+          <polygon points="285,115 355,155 355,235 285,275 215,235 215,155" fill="#FFD400" />
         </svg>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <ScrollFlyIn direction="left" className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 bg-[#FFD400] text-[#0B2E52] text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Company Profile · About Us</span>
+        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-16 grid grid-cols-12 gap-3 sm:gap-8 items-center">
+          <ScrollFlyIn direction="left" className="col-span-7">
+            <div className="inline-flex items-center gap-1.5 bg-[#FFD400] text-[#0B2E52] text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.2em] px-2 sm:px-3 py-0.5 sm:py-1">
+              <Building2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+              <span className="truncate">Company Profile · About Us</span>
             </div>
             <MaskedHeading>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium mt-4 leading-[1.08]">
+              <h1 className="font-editorial text-[20px] sm:text-5xl font-medium mt-2 sm:mt-4 leading-[1.08]">
                 {company.about_headline}
               </h1>
             </MaskedHeading>
-            <p className="mt-4 text-sm sm:text-base text-sky-100/90 max-w-2xl leading-relaxed">
+            <p className="mt-2 sm:mt-4 text-[11px] sm:text-base text-sky-100/90 max-w-2xl leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
               {company.about_intro}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-3 sm:mt-6 flex flex-wrap items-center gap-1.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => openCompanyProfilePdf(settings, productCount)}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFD400] hover:bg-[#f2c900] text-[#0B2E52] text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 bg-[#FFD400] hover:bg-[#f2c900] text-[#0B2E52] text-[10px] sm:text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
               >
-                <FileDown className="w-4 h-4" />
-                <span>Download Company Profile (PDF)</span>
+                <FileDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>Profile PDF</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/corporate')}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-white/12 hover:bg-white text-white hover:text-[#0B2E52] border border-white/30 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 bg-white/12 hover:bg-white text-white hover:text-[#0B2E52] border border-white/30 text-[10px] sm:text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
               >
-                <span>Corporate Procurement</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Corporate</span>
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               </button>
             </div>
           </ScrollFlyIn>
 
-          {/* Right: Layered Editorial Craft Visual Collage */}
-          <ScrollFlyIn direction="right" delay={0.12} className="lg:col-span-5">
-            <div className="relative">
-              <div className="absolute -top-2.5 -right-2.5 w-full h-full border-2 border-[#FFD400] pointer-events-none" />
-              <div className="relative bg-white p-2 border border-white/30 shadow-2xl">
+          {/* Right: Layered Editorial Craft Visual Collage (Side-by-Side on Mobile!) */}
+          <ScrollFlyIn direction="right" delay={0.12} className="col-span-5">
+            <div className="relative p-1 sm:p-0">
+              <div className="absolute -top-1 -right-1 sm:-top-2.5 sm:-right-2.5 w-full h-full border-2 border-[#FFD400] pointer-events-none" />
+              <div className="relative bg-white p-1 sm:p-2 border border-white/30 shadow-2xl">
                 <ImageWithSkeleton
                   src={banners.about_hero_image}
                   alt="Muabby's Collection Handcrafted Footwear"
                   wrapperClassName="w-full aspect-[4/3]"
                   className="w-full h-full object-cover"
                 />
-                <div className="mt-2 px-3 py-2 bg-[#0B2E52] text-white flex items-center justify-between text-[11px]">
-                  <span className="font-bold tracking-wider uppercase text-[#FFD400]">{company.founded_label}</span>
-                  <span className="text-sky-100">{productCount}+ Styles · 16 Regions</span>
+                <div className="mt-1 sm:mt-2 px-2 sm:px-3 py-1 sm:py-2 bg-[#0B2E52] text-white flex items-center justify-between text-[9px] sm:text-[11px] gap-1">
+                  <span className="font-bold tracking-wider uppercase text-[#FFD400] truncate">{company.founded_label}</span>
+                  <span className="text-sky-100 truncate">{productCount}+ Styles</span>
                 </div>
               </div>
             </div>

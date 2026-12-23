@@ -192,61 +192,60 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
 
   return (
     <div className="bg-white">
-      {/* Executive Deep-Navy Corporate Header */}
+      {/* Executive Deep-Navy Corporate Header (Compact Side-by-Side on Mobile & Desktop!) */}
       <section className="relative overflow-hidden bg-[#0B2E52] text-white border-b-4 border-[#EF232A]">
         <svg
           aria-hidden="true"
-          viewBox="0 0 1440 360"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full opacity-[0.14]"
+          viewBox="0 0 380 320"
+          className="pointer-events-none select-none absolute top-0 right-0 w-[210px] sm:w-[380px] h-auto opacity-[0.16]"
         >
-          <polygon points="1240,20 1320,66 1320,158 1240,204 1160,158 1160,66" fill="#2B9FD9" />
-          <polygon points="1350,120 1420,160 1420,240 1350,280 1280,240 1280,160" fill="#EF232A" />
-          <polygon points="1135,155 1195,190 1195,260 1135,295 1075,260 1075,190" fill="#FFD400" />
+          <polygon points="180,20 260,66 260,158 180,204 100,158 100,66" fill="#2B9FD9" />
+          <polygon points="290,120 360,160 360,240 290,280 220,240 220,160" fill="#EF232A" />
+          <polygon points="75,155 135,190 135,260 75,295 15,260 15,190" fill="#FFD400" />
         </svg>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <ScrollFlyIn direction="left" className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 bg-[#EF232A] text-white text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1">
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Corporate Procurement &amp; Trade Division</span>
+        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-16 grid grid-cols-12 gap-3 sm:gap-8 items-center">
+          <ScrollFlyIn direction="left" className="col-span-7">
+            <div className="inline-flex items-center gap-1.5 bg-[#EF232A] text-white text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.2em] px-2 sm:px-3 py-0.5 sm:py-1">
+              <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+              <span className="truncate">Corporate Trade Division</span>
             </div>
             <MaskedHeading>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium mt-4 leading-[1.08]">
+              <h1 className="font-editorial text-[20px] sm:text-5xl font-medium mt-2 sm:mt-4 leading-[1.08]">
                 Official Bulk Supply for Companies, Events &amp; Boutiques.
               </h1>
             </MaskedHeading>
-            <p className="mt-4 text-sm sm:text-base text-sky-100/90 max-w-2xl leading-relaxed">
+            <p className="mt-2 sm:mt-4 text-[11px] sm:text-base text-sky-100/90 max-w-2xl leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
               Request formal proforma invoices, coordinate wedding &amp; corporate gift packs, or open a recurring wholesale account with Muabby’s Collection.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-3 sm:mt-6 flex flex-wrap gap-1.5 sm:gap-3">
               <a
                 href="#corporate-form"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFD400] hover:bg-[#f2c900] text-[#0B2E52] text-xs font-bold uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 bg-[#FFD400] hover:bg-[#f2c900] text-[#0B2E52] text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors"
               >
-                <FileText className="w-4 h-4" />
-                <span>Request Proforma Quote</span>
+                <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>Request Quote</span>
               </a>
               <button
                 type="button"
                 onClick={onJumpToWholesale}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-white/15 hover:bg-white text-white hover:text-[#0B2E52] border border-white/30 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-3 bg-white/15 hover:bg-white text-white hover:text-[#0B2E52] border border-white/30 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
-                <span>Use Live Carton Builder</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Carton Builder</span>
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               </button>
             </div>
           </ScrollFlyIn>
 
-          {/* Right: Layered Executive Showcase Frame (Abigail / Founder Portrait!) */}
-          <ScrollFlyIn direction="right" delay={0.14} className="lg:col-span-5">
-            <div className="relative">
+          {/* Right: Layered Executive Showcase Frame (Abigail / Founder Portrait Side-by-Side on Mobile!) */}
+          <ScrollFlyIn direction="right" delay={0.14} className="col-span-5">
+            <div className="relative p-1 sm:p-0">
               {/* Crisp Sky-Blue & Pure-Yellow Architectural Pop-Out Backplates */}
-              <div className="absolute -top-3 -left-3 w-24 h-24 bg-[#2B9FD9] pointer-events-none" />
-              <div className="absolute -bottom-3 -right-3 w-28 h-28 border-2 border-[#FFD400] pointer-events-none" />
+              <div className="absolute -top-1 -left-1 sm:-top-3 sm:-left-3 w-12 h-12 sm:w-24 sm:h-24 bg-[#2B9FD9] pointer-events-none" />
+              <div className="absolute -bottom-1 -right-1 sm:-bottom-3 sm:-right-3 w-14 h-14 sm:w-28 sm:h-28 border-2 border-[#FFD400] pointer-events-none" />
 
-              <div className="relative bg-white p-2 shadow-2xl border border-white/40">
+              <div className="relative bg-white p-1 sm:p-2 shadow-2xl border border-white/40">
                 <ImageWithSkeleton
                   src={banners.corporate_founder_image}
                   alt="Muabby's Collection Founder & Corporate Trade Desk"
@@ -254,16 +253,16 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
                   className="w-full h-full object-cover object-top"
                 />
                 {/* Grounded Executive Trade Guarantee Strip */}
-                <div className="mt-2 bg-[#EEF8FD] border border-[#B3DFFA] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#2B9FD9]">
+                <div className="mt-1 sm:mt-2 bg-[#EEF8FD] border border-[#B3DFFA] px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1.5">
+                  <div className="min-w-0">
+                    <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#2B9FD9]">
                       Trade Desk SLA
                     </div>
-                    <div className="text-xs font-bold text-[#0B2E52]">
+                    <div className="text-[10px] sm:text-xs font-bold text-[#0B2E52] truncate">
                       {company.corporate_sla}
                     </div>
                   </div>
-                  <span className="px-2 py-1 bg-[#0B2E52] text-[#FFD400] text-[10px] font-bold uppercase">
+                  <span className="hidden sm:inline-block px-2 py-1 bg-[#0B2E52] text-[#FFD400] text-[10px] font-bold uppercase shrink-0">
                     6+ Pairs
                   </span>
                 </div>

@@ -62,9 +62,9 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <header className="sticky top-0 z-40 w-full max-w-full bg-white/95 backdrop-blur border-b border-slate-200">
       {/* Light-blue editorial announcement ticker */}
-      <div className="bg-[#2B9FD9] text-white text-[10px] sm:text-[11px] font-medium tracking-[0.14em] py-1 sm:py-2 ticker-wrap">
+      <div className="w-full max-w-full overflow-hidden bg-[#2B9FD9] text-white text-[10px] sm:text-[11px] font-medium tracking-[0.14em] py-1 sm:py-2 ticker-wrap">
         <div className="ticker-track">
           {[...tickerItems, ...tickerItems].map((line, i) => (
             <span key={i} className="uppercase whitespace-nowrap">

@@ -341,7 +341,7 @@ export default function App() {
   const bagSubtotal = bag.reduce((sum, item) => sum + item.qty * item.unit_price, 0);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white text-slate-900 flex flex-col">
       <BrandCurtainPreloader />
       <ScrollProgressBar />
       <MagneticCursor />
@@ -387,7 +387,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full overflow-x-clip">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPath}

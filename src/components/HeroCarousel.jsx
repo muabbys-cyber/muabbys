@@ -105,8 +105,8 @@ export default function HeroCarousel({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Full-Bleed Cinematic Stage (Compact Native App Proportions on Mobile) */}
-      <div className="relative min-h-[390px] sm:min-h-[640px] lg:min-h-[84svh] max-h-[860px] w-full flex flex-col justify-between">
+      {/* Full-Bleed Cinematic Stage (Compact Horizontal Desktop-Style Composition on Mobile!) */}
+      <div className="relative min-h-[300px] sm:min-h-[640px] lg:min-h-[84svh] max-h-[860px] w-full flex flex-col justify-between">
         {/* Background Media Layer (Video OR Editorial Full-Bleed Image) with Scroll Parallax */}
         <motion.div style={{ y: bgY }} className="absolute inset-0 z-0 will-change-transform">
           <AnimatePresence mode="wait">
@@ -172,13 +172,13 @@ export default function HeroCarousel({
           )}
         </div>
 
-        {/* Center-Bottom Editorial Story + Floating Featured Shoe Card */}
+        {/* Center-Bottom Editorial Story + Floating Featured Shoe Card (Side-by-Side on Mobile & Desktop!) */}
         <motion.div
           style={{ opacity: contentOpacity }}
-          className="relative z-10 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-end"
+          className="relative z-10 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-12 grid grid-cols-12 gap-2.5 sm:gap-8 items-end"
         >
           {/* Masked Vertical-Rise Editorial Headline & Staggered Dual CTAs */}
-          <div className="lg:col-span-7 text-white">
+          <div className="col-span-7 text-white">
             <AnimatePresence mode="wait">
               <motion.div key={`copy-${current.id || current.sort_order}`}>
                 <div className="overflow-hidden">
@@ -187,7 +187,7 @@ export default function HeroCarousel({
                     animate={{ y: '0%', opacity: 1 }}
                     exit={{ y: '-85%', opacity: 0 }}
                     transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-                    className="font-editorial text-[28px] sm:text-5xl lg:text-6xl font-medium leading-[1.08] tracking-tight text-white"
+                    className="font-editorial text-[22px] sm:text-5xl lg:text-6xl font-medium leading-[1.06] tracking-tight text-white"
                   >
                     {current.headline}
                   </motion.h1>
@@ -198,7 +198,7 @@ export default function HeroCarousel({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.5, delay: 0.12, ease: EDITORIAL_EASE }}
-                  className="mt-2 sm:mt-4 text-xs sm:text-base text-sky-50/90 max-w-xl leading-relaxed line-clamp-2 sm:line-clamp-none"
+                  className="mt-1.5 sm:mt-4 text-[11px] sm:text-base text-sky-50/90 max-w-xl leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none"
                 >
                   {current.subheadline}
                 </motion.p>
@@ -208,18 +208,18 @@ export default function HeroCarousel({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.45, delay: 0.2, ease: EDITORIAL_EASE }}
-                  className="mt-4 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3"
+                  className="mt-3 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-3"
                 >
                   <button
                     onClick={handlePrimaryCta}
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] px-3 sm:px-6 py-2.5 sm:py-3.5 transition-all active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 sm:gap-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-[10px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] px-2.5 sm:px-6 py-2 sm:py-3.5 transition-all active:scale-[0.98] cursor-pointer"
                   >
                     <span className="truncate">{current.cta_label || 'Shop Now'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
                   </button>
                   <button
                     onClick={onOpenWholesale}
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white/95 hover:bg-white text-[#0C4A6E] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] px-3 sm:px-6 py-2.5 sm:py-3.5 transition-all active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 sm:gap-2 bg-white/95 hover:bg-white text-[#0C4A6E] text-[10px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] px-2.5 sm:px-6 py-2 sm:py-3.5 transition-all active:scale-[0.98] cursor-pointer"
                   >
                     <span className="truncate">Wholesale (6+)</span>
                   </button>
@@ -228,9 +228,9 @@ export default function HeroCarousel({
             </AnimatePresence>
           </div>
 
-          {/* Floating Pure-White "Featured Pair in Frame" Card (Ultra-Compact Bar on Mobile) */}
+          {/* Floating Pure-White "Featured Pair in Frame" Card (Compact Side-by-Side Card on Mobile!) */}
           {featuredProduct && (
-            <div className="lg:col-span-5 flex lg:justify-end">
+            <div className="col-span-5 flex justify-end">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`card-${featuredProduct.slug}`}
@@ -238,15 +238,15 @@ export default function HeroCarousel({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.98 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.14 }}
-                  className="bg-white border border-slate-200 p-2.5 sm:p-4 w-full sm:max-w-[360px] shadow-2xl hover:border-[#2B9FD9] transition-colors"
+                  className="bg-white border border-slate-200 p-2 sm:p-4 w-full sm:max-w-[360px] shadow-2xl hover:border-[#2B9FD9] transition-colors"
                 >
-                  <div className="flex items-center sm:items-start gap-3">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-3">
                     <button
                       type="button"
                       ref={featuredImgRef}
                       data-cursor="INSPECT"
                       onClick={() => onQuickViewProduct(featuredProduct)}
-                      className="w-16 h-16 sm:w-24 sm:h-24 bg-[#F7FAFC] border border-slate-100 shrink-0 overflow-hidden cursor-pointer group"
+                      className="w-full aspect-[4/3] sm:w-24 sm:h-24 sm:aspect-square bg-[#F7FAFC] border border-slate-100 shrink-0 overflow-hidden cursor-pointer group"
                     >
                       <img
                         src={featuredProduct.image_url}
@@ -256,8 +256,8 @@ export default function HeroCarousel({
                     </button>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.16em] text-[#2B9FD9]">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#2B9FD9] truncate">
                           Featured Pair
                         </span>
                         {onToggleSave && (
@@ -265,13 +265,13 @@ export default function HeroCarousel({
                             type="button"
                             onClick={() => onToggleSave(featuredProduct)}
                             aria-label={isFeaturedSaved ? 'Remove from saved rack' : 'Save pair'}
-                            className={`p-1 rounded-full transition-colors cursor-pointer ${
+                            className={`p-0.5 sm:p-1 rounded-full transition-colors cursor-pointer shrink-0 ${
                               isFeaturedSaved
                                 ? 'text-[#EF232A] bg-[#FEF2F2]'
                                 : 'text-slate-400 hover:text-[#EF232A]'
                             }`}
                           >
-                            <Heart className={`w-3.5 h-3.5 ${isFeaturedSaved ? 'fill-current' : ''}`} />
+                            <Heart className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${isFeaturedSaved ? 'fill-current' : ''}`} />
                           </button>
                         )}
                       </div>
@@ -279,14 +279,14 @@ export default function HeroCarousel({
                       <button
                         type="button"
                         onClick={() => onQuickViewProduct(featuredProduct)}
-                        className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 hover:text-[#2B9FD9] leading-snug mt-0.5 line-clamp-1 sm:line-clamp-2 cursor-pointer transition-colors"
+                        className="text-left text-[11px] sm:text-[13px] font-semibold text-slate-900 hover:text-[#2B9FD9] leading-tight sm:leading-snug mt-0.5 line-clamp-1 sm:line-clamp-2 cursor-pointer transition-colors"
                       >
                         {featuredProduct.name}
                       </button>
 
-                      <div className="mt-1 flex items-center justify-between gap-2">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-xs sm:text-sm font-bold text-[#0C4A6E]">
+                      <div className="mt-1 flex items-center justify-between gap-1.5">
+                        <div className="flex items-baseline gap-1.5 min-w-0">
+                          <span className="text-[11px] sm:text-sm font-bold text-[#0C4A6E] whitespace-nowrap">
                             GHS {pricingMode === 'wholesale' ? featuredProduct.wholesale_price : featuredProduct.retail_price}
                           </span>
                           <span className="hidden sm:inline text-[11px] text-slate-500">
@@ -303,9 +303,9 @@ export default function HeroCarousel({
                             const rect = featuredImgRef.current?.getBoundingClientRect() || null;
                             onAddToBag?.(featuredProduct, pricingMode, heroSize, null, rect);
                           }}
-                          className="sm:hidden px-2.5 py-1 bg-[#EF232A] text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1"
+                          className="sm:hidden px-1.5 py-0.5 bg-[#EF232A] text-white text-[9px] font-bold uppercase tracking-wider inline-flex items-center gap-0.5 shrink-0"
                         >
-                          <ShoppingBag className="w-3 h-3" />
+                          <ShoppingBag className="w-2.5 h-2.5" />
                           <span>Pack</span>
                         </button>
                       </div>

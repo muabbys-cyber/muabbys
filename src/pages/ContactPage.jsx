@@ -34,46 +34,46 @@ export default function ContactPage({ settings }) {
 
   return (
     <div className="bg-white">
-      {/* Executive Header with Ghana Nationwide Dispatch Card */}
+      {/* Executive Header with Ghana Nationwide Dispatch Card (Compact Side-by-Side on Mobile!) */}
       <section className="relative overflow-hidden bg-[#0B2E52] text-white border-b-4 border-[#FFD400]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <ScrollFlyIn direction="left" className="lg:col-span-7">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FFD400]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-16 grid grid-cols-12 gap-3 sm:gap-8 items-center">
+          <ScrollFlyIn direction="left" className="col-span-6 lg:col-span-7">
+            <p className="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-[#FFD400]">
               Official Contact &amp; Showrooms
             </p>
             <MaskedHeading>
-              <h1 className="font-editorial text-3xl sm:text-5xl font-medium mt-2 leading-tight">
+              <h1 className="font-editorial text-[20px] sm:text-5xl font-medium mt-1.5 sm:mt-2 leading-tight">
                 Speak Directly with Our Retail &amp; Trade Desk.
               </h1>
             </MaskedHeading>
-            <p className="mt-3 text-sm text-sky-100/90 max-w-xl leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-[11px] sm:text-sm text-sky-100/90 max-w-xl leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
               Reach us for same-day local deliveries, EU sizing consultations, wholesale carton inquiries, or corporate procurement support.
             </p>
           </ScrollFlyIn>
 
-          <ScrollFlyIn direction="right" delay={0.12} className="lg:col-span-5">
-            <div className="bg-white text-[#0B2E52] p-4 sm:p-5 border-t-4 border-[#2B9FD9] shadow-xl space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2B9FD9]">
-                  <Truck className="w-4 h-4" />
-                  <span>Ghana Dispatch Coverage</span>
+          <ScrollFlyIn direction="right" delay={0.12} className="col-span-6 lg:col-span-5">
+            <div className="bg-white text-[#0B2E52] p-2.5 sm:p-5 border-t-4 border-[#2B9FD9] shadow-xl space-y-2 sm:space-y-3">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2B9FD9] truncate">
+                  <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span className="truncate">Dispatch</span>
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 bg-[#FFD400] text-[#0B2E52]">16 Regions</span>
+                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-[#FFD400] text-[#0B2E52] shrink-0">16 Regions</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 bg-[#EEF8FD] border border-sky-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 text-[10px] sm:text-xs">
+                <div className="p-1.5 sm:p-2.5 bg-[#EEF8FD] border border-sky-100">
                   <div className="font-bold">Kumasi Metro</div>
-                  <div className="text-[11px] text-slate-600">Same-Day · 2–4 hrs</div>
+                  <div className="text-[9px] sm:text-[11px] text-slate-600">Same-Day · 2–4 hrs</div>
                 </div>
-                <div className="p-2.5 bg-[#EEF8FD] border border-sky-100">
+                <div className="p-1.5 sm:p-2.5 bg-[#EEF8FD] border border-sky-100">
                   <div className="font-bold">Accra &amp; Tema</div>
-                  <div className="text-[11px] text-slate-600">Same / Next-Day Rider</div>
+                  <div className="text-[9px] sm:text-[11px] text-slate-600">Same / Next-Day Rider</div>
                 </div>
-                <div className="p-2.5 bg-[#F7FAFC] border border-slate-200">
+                <div className="hidden sm:block p-2.5 bg-[#F7FAFC] border border-slate-200">
                   <div className="font-bold">Takoradi &amp; Cape Coast</div>
                   <div className="text-[11px] text-slate-600">Next-Day VIP / OA</div>
                 </div>
-                <div className="p-2.5 bg-[#F7FAFC] border border-slate-200">
+                <div className="hidden sm:block p-2.5 bg-[#F7FAFC] border border-slate-200">
                   <div className="font-bold">Tamale / Sunyani / All</div>
                   <div className="text-[11px] text-slate-600">24–48h STC Waybill</div>
                 </div>
@@ -84,10 +84,10 @@ export default function ContactPage({ settings }) {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 sm:py-2.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-[9px] sm:text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors"
               >
-                <Navigation className="w-3.5 h-3.5 text-[#FFD400]" />
-                <span>Open Directions in Google Maps</span>
+                <Navigation className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFD400] shrink-0" />
+                <span>Maps Directions</span>
               </a>
             </div>
           </ScrollFlyIn>
