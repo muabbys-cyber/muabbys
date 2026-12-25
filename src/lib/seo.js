@@ -129,6 +129,8 @@ export function updateRouteSeo(pathname = '/', activeProduct = null) {
         url: pageUrl,
         priceCurrency: 'GHS',
         price: Number(activeProduct.retail_price || 0),
+        priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
+        itemCondition: 'https://schema.org/NewCondition',
         availability: activeProduct.is_preorder
           ? 'https://schema.org/PreOrder'
           : activeProduct.in_stock
@@ -138,6 +140,41 @@ export function updateRouteSeo(pathname = '/', activeProduct = null) {
           '@type': 'Organization',
           name: "Muabby's Collection",
           url: SITE_URL,
+        },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: '0',
+            currency: 'GHS',
+          },
+          shippingDestination: {
+            '@type': 'DefinedRegion',
+            addressCountry: 'GH',
+          },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: {
+              '@type': 'QuantitativeValue',
+              minValue: activeProduct.is_preorder ? 5 : 0,
+              maxValue: activeProduct.is_preorder ? 7 : 1,
+              unitCode: 'DAY',
+            },
+            transitTime: {
+              '@type': 'QuantitativeValue',
+              minValue: 0,
+              maxValue: 2,
+              unitCode: 'DAY',
+            },
+          },
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'GH',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 2,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/FreeReturn',
         },
       },
     });
