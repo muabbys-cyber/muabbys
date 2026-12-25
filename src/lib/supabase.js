@@ -7,6 +7,7 @@ import { friendlyErrorMessage, reportDevError } from './errorMonitor';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ygkyiqxrwxlqacmsobsn.supabase.co';
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DnuLv-Fhqp7CR5oMKHTBrw_wtHuUEdZ';
 
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export const DEFAULT_SETTINGS = {

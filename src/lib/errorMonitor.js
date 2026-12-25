@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase';
+import { supabase } from './supabase';
 
 const SENT_CACHE = new Map();
 const DEDUPE_MS = 5 * 60 * 1000; // Max 1 developer alert per identical error every 5 minutes
@@ -47,7 +47,7 @@ export function reportDevError(source, error, context = {}) {
       return;
     }
 
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!supabase) return;
 
     supabase.functions
       .invoke('notify-muabbys-order', {
@@ -63,7 +63,7 @@ export function reportDevError(source, error, context = {}) {
           timestamp: new Date().toISOString(),
         },
       })
-      .catch(() => {});
+      .catch(() => { });
   } catch {
     // Never let reporting itself crash the UI
   }
