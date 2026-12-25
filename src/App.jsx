@@ -27,6 +27,7 @@ import BagCheckoutDrawer from './components/BagCheckoutDrawer';
 import SavedRackDrawer from './components/SavedRackDrawer';
 import FixedShoeboxDock from './components/FixedShoeboxDock';
 import OrderTrackerModal from './components/OrderTrackerModal';
+import SearchModal from './components/SearchModal';
 import Footer from './components/Footer';
 import { DEFAULT_SETTINGS, fetchStoreData } from './lib/supabase';
 import { updateRouteSeo } from './lib/seo';
@@ -57,6 +58,8 @@ export default function App() {
   const [pricingMode, setPricingMode] = useState('retail');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
@@ -154,12 +157,19 @@ export default function App() {
 
   // Lock Lenis scroll when drawer/modal is open
   useEffect(() => {
-    const locked = bagOpen || savedOpen || Boolean(quickViewProduct) || trackerOpen || sizeGuideOpen;
+    const locked =
+      bagOpen ||
+      savedOpen ||
+      Boolean(quickViewProduct) ||
+      trackerOpen ||
+      sizeGuideOpen ||
+      searchOpen ||
+      mobileMenuOpen;
     if (lenisRef.current) {
       if (locked) lenisRef.current.stop();
       else lenisRef.current.start();
     }
-  }, [bagOpen, savedOpen, quickViewProduct, trackerOpen, sizeGuideOpen]);
+  }, [bagOpen, savedOpen, quickViewProduct, trackerOpen, sizeGuideOpen, searchOpen, mobileMenuOpen]);
 
   // Track active storefront section for right-edge RoomGuide
   useEffect(() => {
@@ -390,6 +400,8 @@ export default function App() {
         onOpenSaved={() => setSavedOpen(true)}
         onOpenTracker={() => setTrackerOpen(true)}
         onOpenSizeGuide={() => setSizeGuideOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onMobileDrawerChange={setMobileMenuOpen}
       />
 
       <main className="flex-1 w-full max-w-full overflow-x-clip">
@@ -548,7 +560,18 @@ export default function App() {
         dropEvent={dropEvent}
         onFinishDrop={() => setDropEvent(null)}
         onOpenBag={() => setBagOpen(true)}
-        hidden={bagOpen || savedOpen || trackerOpen || sizeGuideOpen}
+        hidden={bagOpen || savedOpen || trackerOpen || sizeGuideOpen || searchOpen || mobileMenuOpen}
+      />
+
+      {/* Global Quick Search Modal */}
+      <SearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        products={products}
+        settings={settings}
+        pricingMode={pricingMode}
+        onQuickView={(p) => setQuickViewProduct(p)}
+        onAddToBag={handleAddToBag}
       />
 
       {/* Quick View Modal */}

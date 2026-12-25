@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Menu, X, PackageSearch, Volume2, VolumeX, Ruler, Heart, ChevronRight, Boxes } from 'lucide-react';
+import { ShoppingBag, Menu, X, PackageSearch, Volume2, VolumeX, Ruler, Heart, ChevronRight, Boxes, Search } from 'lucide-react';
 import { boutiqueAudio } from '../lib/boutiqueAudio';
 import { getStoreCategories } from '../lib/supabase';
 
@@ -18,18 +18,27 @@ export default function Navbar({
   onOpenSaved,
   onOpenTracker,
   onOpenSizeGuide,
+  onOpenSearch,
+  onMobileDrawerChange,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [audioMuted, setAudioMuted] = useState(() => boutiqueAudio.isMuted());
   const navCategories = getStoreCategories(settings);
 
   useEffect(() => {
+    onMobileDrawerChange?.(mobileOpen);
     if (typeof document === 'undefined') return undefined;
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    const prevHtml = document.documentElement.style.overflow;
+    const prevBody = document.body.style.overflow;
+    if (mobileOpen) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
     return () => {
-      document.body.style.overflow = '';
+      document.documentElement.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, onMobileDrawerChange]);
 
   const toggleAudio = () => {
     const next = !audioMuted;
@@ -62,6 +71,7 @@ export default function Navbar({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 w-full max-w-full bg-white/95 backdrop-blur border-b border-slate-200">
       {/* Light-blue editorial announcement ticker */}
       <div className="w-full max-w-full overflow-hidden bg-[#2B9FD9] text-white text-[10px] sm:text-[11px] font-medium tracking-[0.14em] py-1 sm:py-2 ticker-wrap">
@@ -187,6 +197,17 @@ export default function Navbar({
             </button>
           </div>
 
+          {/* Global Quick Search Button */}
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            title="Search footwear"
+            aria-label="Search footwear"
+            className="p-2 border border-slate-200 rounded text-slate-700 hover:border-[#2B9FD9] hover:text-[#0C4A6E] bg-white transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
           {/* Subtle Boutique Audio Toggle */}
           <button
             onClick={toggleAudio}
@@ -288,11 +309,15 @@ export default function Navbar({
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Animated Mobile Slide-Over Side Drawer */}
+      {/* Animated Mobile Slide-Over Side Drawer (Rendered OUTSIDE blurred header so fixed & scroll-lock work 100% on iOS/Android) */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-[95] flex justify-end">
+          <div
+            data-lenis-prevent
+            className="lg:hidden fixed inset-0 z-[95] flex justify-end touch-none"
+          >
             {/* Dimmed Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -300,7 +325,7 @@ export default function Navbar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-[#071E36]/50 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-[#071E36]/55 backdrop-blur-[2px]"
             />
 
             {/* Sliding Pure-White Navigation Panel */}
@@ -309,7 +334,7 @@ export default function Navbar({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="relative z-10 w-[84vw] max-w-[330px] h-[100dvh] bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between overflow-y-auto"
+              className="relative z-10 w-[84vw] max-w-[330px] h-[100dvh] bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between overflow-y-auto overscroll-contain touch-pan-y"
             >
               <div>
                 {/* Top Solid Pure-Yellow Accent Bar */}
@@ -506,6 +531,6 @@ export default function Navbar({
           </div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

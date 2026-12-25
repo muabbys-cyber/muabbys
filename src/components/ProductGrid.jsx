@@ -78,7 +78,7 @@ export default function ProductGrid({
       );
     }
     return list;
-  }, [products, activeCategory, search, sortBy, pricingMode]);
+  }, [products, activeCategory, genderFilter, search, sortBy, pricingMode]);
 
   const shown = filtered.slice(0, visibleCount);
   const getSize = (p) => selectedSizes[p.slug] || (p.sizes && p.sizes[2]) || 42;
