@@ -28,6 +28,8 @@ import { buildOrderWhatsAppUrl } from '../lib/whatsapp';
 import { launchPaystackCheckout } from '../lib/paystack';
 import { getGhanaDeliveryRegions } from '../lib/deliveryRegions';
 import { openPrintableProforma } from '../lib/proforma';
+import { friendlyErrorMessage, reportDevError } from '../lib/errorMonitor';
+import PaymentProcessingOverlay from './PaymentProcessingOverlay';
 import WhatsAppLogo from './WhatsAppLogo';
 
 const MOMO_PROVIDERS = [
@@ -89,6 +91,7 @@ export default function BagCheckoutDrawer({
 
   const [submitting, setSubmitting] = useState(false);
   const [verifyingText, setVerifyingText] = useState('');
+  const [processingState, setProcessingState] = useState(null);
   const [error, setError] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
   const [promoInput, setPromoInput] = useState('');
@@ -238,14 +241,35 @@ export default function BagCheckoutDrawer({
     }
     setError('');
     setSubmitting(true);
-    const payload = buildOrderPayload('whatsapp', 'pending');
-    await saveOrderToSupabase(payload);
-    setSubmitting(false);
-    setCompletedOrder({ ...payload, verified: false, channelLabel: 'WhatsApp Confirmation' });
-    setStep('done');
-    onClearBag();
-    const waUrl = buildOrderWhatsAppUrl(settings, payload);
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    setProcessingState({
+      title: 'Placing Your Order',
+      subtitle: 'Saving your order & opening WhatsApp...',
+    });
+    try {
+      const payload = buildOrderPayload('whatsapp', 'pending');
+      const saveRes = await saveOrderToSupabase(payload);
+      if (!saveRes?.ok) {
+        reportDevError('checkout.whatsappSave', saveRes?.error || 'Order save failed', {
+          order_code: payload.order_code,
+        });
+      }
+      setCompletedOrder({ ...payload, verified: false, channelLabel: 'WhatsApp Confirmation' });
+      setStep('done');
+      onClearBag();
+      const waUrl = buildOrderWhatsAppUrl(settings, payload);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch (e) {
+      reportDevError('checkout.whatsapp', e);
+      setError(
+        friendlyErrorMessage(
+          e,
+          'We had a brief hiccup saving your order. Please try again or tap WhatsApp directly.'
+        )
+      );
+    } finally {
+      setSubmitting(false);
+      setProcessingState(null);
+    }
   };
 
   const launchCardOrPopupCheckout = async (channels = ['mobile_money', 'card', 'bank']) => {
@@ -258,6 +282,11 @@ export default function BagCheckoutDrawer({
         : `order.${cleanPhone || 'guest'}@muabbys.com`;
 
     const orderPayload = buildOrderPayload('paystack', 'pending', paystackRef, orderCode);
+
+    setProcessingState({
+      title: 'Opening Secure Checkout',
+      subtitle: 'Connecting safely to Paystack Ghana...',
+    });
 
     await launchPaystackCheckout({
       publicKey: settings?.paystack_public_key,
@@ -273,48 +302,85 @@ export default function BagCheckoutDrawer({
           { display_name: 'Order Type', variable_name: 'order_type', value: orderType },
         ],
       },
+      onReady: () => {
+        // Release our lock overlay right as the Paystack window opens so shopper can pay
+        setProcessingState(null);
+      },
       onSuccess: async (tx) => {
         const confirmedRef = tx?.reference || paystackRef;
         setSubmitting(true);
         setVerifyingText('Verifying payment securely with Paystack...');
-        const res = await verifyPaystackOrder({
-          reference: confirmedRef,
-          orderCode,
-          orderPayload,
+        setProcessingState({
+          title: 'Confirming Your Payment',
+          subtitle: 'Verifying securely with Paystack — please do not close...',
         });
-        setVerifyingText('');
-        setSubmitting(false);
+        try {
+          const res = await verifyPaystackOrder({
+            reference: confirmedRef,
+            orderCode,
+            orderPayload,
+          });
+          setVerifyingText('');
+          setSubmitting(false);
+          setProcessingState(null);
 
-        if (!res?.ok) {
+          if (!res?.ok) {
+            reportDevError('checkout.verifyPaystack', res?.error || 'Verification failed', {
+              reference: confirmedRef,
+              orderCode,
+            });
+            setError(
+              friendlyErrorMessage(
+                res?.error,
+                'Your payment is still being confirmed. Please message us on WhatsApp with reference ' +
+                  confirmedRef +
+                  ' and we will sort it out right away.'
+              )
+            );
+            return;
+          }
+
+          setCompletedOrder({
+            ...orderPayload,
+            payment_status: res.verified ? 'paid' : 'pending',
+            payment_reference: confirmedRef,
+            verified: Boolean(res.verified),
+            pendingSecretKey: Boolean(res.pendingSecretKey),
+            channelLabel: res.verified
+              ? `Paid via Paystack (${res.channel || 'MoMo / Card'})`
+              : 'Paystack Order Received',
+          });
+          setAppliedCoupon(null);
+          setPromoInput('');
+          setStep('done');
+          onClearBag();
+        } catch (e) {
+          reportDevError('checkout.verifyPaystack.catch', e, { reference: confirmedRef, orderCode });
+          setVerifyingText('');
+          setSubmitting(false);
+          setProcessingState(null);
           setError(
-            res?.error ||
-              'Payment could not be verified yet. Please contact support@muabbys.com with reference ' + confirmedRef
+            'Your payment went through, but the network blinked while confirming. Please message us on WhatsApp with reference ' +
+              confirmedRef +
+              '.'
           );
-          return;
         }
-
-        setCompletedOrder({
-          ...orderPayload,
-          payment_status: res.verified ? 'paid' : 'pending',
-          payment_reference: confirmedRef,
-          verified: Boolean(res.verified),
-          pendingSecretKey: Boolean(res.pendingSecretKey),
-          channelLabel: res.verified
-            ? `Paid via Paystack (${res.channel || 'MoMo / Card'})`
-            : 'Paystack Order Received',
-        });
-        setAppliedCoupon(null);
-        setPromoInput('');
-        setStep('done');
-        onClearBag();
       },
       onCancel: () => {
         setSubmitting(false);
+        setProcessingState(null);
         setError('Payment window was closed. You can try again or confirm via WhatsApp.');
       },
       onError: (msg) => {
+        reportDevError('checkout.paystackInit', msg, { orderCode });
         setSubmitting(false);
-        setError(msg);
+        setProcessingState(null);
+        setError(
+          friendlyErrorMessage(
+            msg,
+            'Could not open Paystack right now. Please try again or confirm your order via WhatsApp.'
+          )
+        );
       },
     });
   };
@@ -339,6 +405,10 @@ export default function BagCheckoutDrawer({
     setError('');
     setSubmitting(true);
     setVerifyingText('Sending Mobile Money prompt to your phone...');
+    setProcessingState({
+      title: 'Sending MoMo Prompt',
+      subtitle: 'Keep your phone nearby for your Mobile Money PIN prompt...',
+    });
 
     const orderCode = generateOrderCode();
     const paystackRef = `${orderCode}-${Date.now().toString(36).toUpperCase()}`;
@@ -360,8 +430,18 @@ export default function BagCheckoutDrawer({
     }
 
     if (!res?.ok) {
+      reportDevError('checkout.directMomo', res?.error || 'Direct MoMo failed', {
+        provider: momoProvider,
+        orderCode,
+      });
       setSubmitting(false);
-      setError(res?.error || 'Could not send MoMo prompt. Check your phone number & network.');
+      setProcessingState(null);
+      setError(
+        friendlyErrorMessage(
+          res?.error,
+          'Could not send the MoMo prompt right now. Check your number & network, or tap Card / WhatsApp.'
+        )
+      );
       return;
     }
 
@@ -370,6 +450,7 @@ export default function BagCheckoutDrawer({
 
     if (res.paid) {
       setSubmitting(false);
+      setProcessingState(null);
       setCompletedOrder({
         ...orderPayload,
         payment_status: 'paid',
@@ -385,6 +466,7 @@ export default function BagCheckoutDrawer({
     }
 
     setSubmitting(false);
+    setProcessingState(null);
     setMomoSecondsLeft(180);
     setMomoPending({
       orderCode,
@@ -403,13 +485,18 @@ export default function BagCheckoutDrawer({
     if (!momoPending || !momoOtp.trim()) return;
     setError('');
     setMomoChecking(true);
+    setProcessingState({
+      title: 'Verifying Code',
+      subtitle: 'Checking your Mobile Money verification code...',
+    });
     const res = await submitMomoChargeOtp({
       reference: momoPending.reference,
       otp: momoOtp.trim(),
     });
     setMomoChecking(false);
+    setProcessingState(null);
     if (!res?.ok) {
-      setError(res?.error || 'Invalid OTP code. Please try again.');
+      setError(friendlyErrorMessage(res?.error, 'Invalid or expired code. Please check the SMS and try again.'));
       return;
     }
     if (res.paid) {
@@ -461,6 +548,7 @@ export default function BagCheckoutDrawer({
   };
 
   const handleClose = () => {
+    if (submitting || processingState) return;
     if (step === 'done') {
       setStep('bag');
       setCompletedOrder(null);
@@ -478,6 +566,12 @@ export default function BagCheckoutDrawer({
   };
 
   return (
+    <>
+    <PaymentProcessingOverlay
+      open={Boolean(processingState)}
+      title={processingState?.title}
+      subtitle={processingState?.subtitle}
+    />
     <AnimatePresence>
       <div
         className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex justify-end"
@@ -1088,5 +1182,6 @@ export default function BagCheckoutDrawer({
         </motion.div>
       </div>
     </AnimatePresence>
+    </>
   );
 }

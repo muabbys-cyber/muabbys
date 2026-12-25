@@ -16,6 +16,7 @@ export default function OrderTrackerModal({ open, onClose }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [lookupError, setLookupError] = useState('');
 
   if (!open) return null;
 
@@ -24,10 +25,15 @@ export default function OrderTrackerModal({ open, onClose }) {
     if (!code.trim()) return;
     setLoading(true);
     setNotFound(false);
-    const { data } = await trackOrderByCode(code);
+    setLookupError('');
+    const { data, error } = await trackOrderByCode(code);
     setLoading(false);
-    if (data) setResult(data);
-    else {
+    if (error) {
+      setResult(null);
+      setLookupError(error);
+    } else if (data) {
+      setResult(data);
+    } else {
       setResult(null);
       setNotFound(true);
     }
@@ -68,6 +74,12 @@ export default function OrderTrackerModal({ open, onClose }) {
             <span>{loading ? '...' : 'Check'}</span>
           </button>
         </form>
+
+        {lookupError && (
+          <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-xs text-rose-800">
+            {lookupError}
+          </div>
+        )}
 
         {notFound && (
           <div className="mt-4 p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900">

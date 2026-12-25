@@ -26,6 +26,7 @@ export async function launchPaystackCheckout({
   reference,
   channels = ['mobile_money', 'card', 'bank'],
   metadata,
+  onReady,
   onSuccess,
   onCancel,
   onError,
@@ -57,6 +58,7 @@ export async function launchPaystackCheckout({
     if (typeof PaystackPop === 'function') {
       const paystack = new PaystackPop();
       if (typeof paystack.newTransaction === 'function') {
+        onReady?.();
         paystack.newTransaction({
           key,
           email: safeEmail,
@@ -84,6 +86,7 @@ export async function launchPaystackCheckout({
         callback: (tx) => onSuccess?.(tx),
         onClose: () => onCancel?.(),
       });
+      onReady?.();
       handler.openIframe();
       return;
     }

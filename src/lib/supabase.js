@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import fallbackCatalog from '../data/catalog.json';
 import fallbackHeroSlides from '../data/heroSlides.json';
 import { DEFAULT_SITE_CONTENT, mergeSiteContent } from './siteContent';
+import { friendlyErrorMessage, reportDevError } from './errorMonitor';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ygkyiqxrwxlqacmsobsn.supabase.co';
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DnuLv-Fhqp7CR5oMKHTBrw_wtHuUEdZ';
@@ -69,7 +70,10 @@ export async function fetchStoreData() {
       supabase.from('store_settings').select('*').eq('id', 1).maybeSingle(),
     ]);
 
-    const hadError = Boolean(prodRes.error || heroRes.error || setRes.error);
+    if (prodRes.error) reportDevError('supabase.products', prodRes.error);
+    if (heroRes.error) reportDevError('supabase.hero_slides', heroRes.error);
+    if (setRes.error) reportDevError('supabase.store_settings', setRes.error);
+
     const products = prodRes.data && prodRes.data.length > 0 ? prodRes.data : fallbackCatalog;
     const heroSlides = heroRes.data && heroRes.data.length > 0 ? heroRes.data : fallbackHeroSlides;
     const rawSettings = setRes.data ? { ...DEFAULT_SETTINGS, ...setRes.data } : DEFAULT_SETTINGS;
@@ -109,16 +113,29 @@ export async function saveOrderToSupabase(orderPayload) {
   try {
     const { error } = await supabase.from('orders').insert([orderPayload]);
     if (error) {
-      console.error('Order insert error:', error);
-      return { ok: false, error: error.message };
+      reportDevError('supabase.saveOrder', error, { order_code: orderPayload?.order_code });
+      return {
+        ok: false,
+        error: friendlyErrorMessage(
+          error,
+          'We could not save your order online right now. Please tap WhatsApp so Abigail can confirm it immediately.'
+        ),
+      };
     }
-    // Fire-and-forget Resend email alert to support@muabbys.com + customer
+    // Fire-and-forget Resend email + Arkesel SMS alert
     supabase.functions
       .invoke('notify-muabbys-order', { body: { event_type: 'new_order', order: orderPayload } })
       .catch(() => {});
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: err?.message || 'Network error while saving order.' };
+    reportDevError('supabase.saveOrder.catch', err, { order_code: orderPayload?.order_code });
+    return {
+      ok: false,
+      error: friendlyErrorMessage(
+        err,
+        'Weak internet connection while saving your order. Please try again or confirm via WhatsApp.'
+      ),
+    };
   }
 }
 
@@ -135,10 +152,20 @@ export async function sendOrderStatusEmail(order) {
 export async function trackOrderByCode(code) {
   try {
     const { data, error } = await supabase.rpc('track_order_by_code', { p_code: code.trim() });
-    if (error) return { data: null, error: error.message };
+    if (error) {
+      reportDevError('supabase.trackOrder', error, { code });
+      return {
+        data: null,
+        error: friendlyErrorMessage(error, 'Could not check order status right now. Please try again shortly.'),
+      };
+    }
     return { data: Array.isArray(data) && data.length > 0 ? data[0] : null, error: null };
   } catch (err) {
-    return { data: null, error: err?.message || 'Could not reach tracking server.' };
+    reportDevError('supabase.trackOrder.catch', err, { code });
+    return {
+      data: null,
+      error: friendlyErrorMessage(err, 'Could not reach the tracking service right now. Please check your internet.'),
+    };
   }
 }
 
@@ -150,7 +177,13 @@ export async function validatePromoCode(code, subtotal) {
       p_code: clean,
       p_subtotal: Number(subtotal || 0),
     });
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      reportDevError('supabase.validatePromoCode', error, { code: clean });
+      return {
+        ok: false,
+        error: friendlyErrorMessage(error, 'Could not check that promo code right now. Please try again.'),
+      };
+    }
     const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
     if (!row) return { ok: false, error: `Promo code "${clean}" is not valid or has expired.` };
     if (Number(row.discount_amount) < 0) {
@@ -161,7 +194,11 @@ export async function validatePromoCode(code, subtotal) {
     }
     return { ok: true, coupon: row };
   } catch (err) {
-    return { ok: false, error: err?.message || 'Could not verify promo code right now.' };
+    reportDevError('supabase.validatePromoCode.catch', err, { code: clean });
+    return {
+      ok: false,
+      error: friendlyErrorMessage(err, 'Could not verify promo code right now. Please try again.'),
+    };
   }
 }
 
@@ -190,11 +227,27 @@ export async function verifyPaystackOrder({ reference, orderCode, orderPayload }
       body: { reference, orderCode, orderPayload },
     });
     if (error) {
-      return { ok: false, verified: false, error: error.message || 'Server verification failed.' };
+      reportDevError('supabase.verifyPaystackOrder', error, { reference, orderCode });
+      return {
+        ok: false,
+        verified: false,
+        error: friendlyErrorMessage(
+          error,
+          'We could not confirm your payment automatically. Please send your reference on WhatsApp.'
+        ),
+      };
     }
-    return data || { ok: false, verified: false, error: 'Empty verification response.' };
+    return data || { ok: false, verified: false, error: 'Could not confirm payment right now. Please contact us on WhatsApp.' };
   } catch (err) {
-    return { ok: false, verified: false, error: String(err?.message || err) };
+    reportDevError('supabase.verifyPaystackOrder.catch', err, { reference, orderCode });
+    return {
+      ok: false,
+      verified: false,
+      error: friendlyErrorMessage(
+        err,
+        'Weak connection while verifying payment. Please message us on WhatsApp with your order reference.'
+      ),
+    };
   }
 }
 
@@ -208,11 +261,21 @@ export async function initiateDirectMomoCharge({ phone, provider, orderCode, ref
       body: { action: 'initiate', phone, provider, orderCode, reference, orderPayload },
     });
     if (error) {
-      return { ok: false, fallbackToPopup: true, error: error.message || 'Could not reach Mobile Money checkout.' };
+      reportDevError('supabase.initiateDirectMomoCharge', error, { provider, orderCode });
+      return {
+        ok: false,
+        fallbackToPopup: true,
+        error: friendlyErrorMessage(error, 'Could not reach Mobile Money checkout right now.'),
+      };
     }
-    return data || { ok: false, fallbackToPopup: true, error: 'Empty Mobile Money response.' };
+    return data || { ok: false, fallbackToPopup: true, error: 'Mobile Money service did not respond.' };
   } catch (err) {
-    return { ok: false, fallbackToPopup: true, error: String(err?.message || err) };
+    reportDevError('supabase.initiateDirectMomoCharge.catch', err, { provider, orderCode });
+    return {
+      ok: false,
+      fallbackToPopup: true,
+      error: friendlyErrorMessage(err, 'Weak connection reaching Mobile Money. Switching to standard checkout...'),
+    };
   }
 }
 
@@ -221,10 +284,14 @@ export async function submitMomoChargeOtp({ reference, otp }) {
     const { data, error } = await supabase.functions.invoke('paystack-momo-charge', {
       body: { action: 'submit_otp', reference, otp },
     });
-    if (error) return { ok: false, error: error.message || 'Could not verify OTP code.' };
-    return data || { ok: false, error: 'Empty OTP response.' };
+    if (error) {
+      reportDevError('supabase.submitMomoChargeOtp', error, { reference });
+      return { ok: false, error: friendlyErrorMessage(error, 'Could not verify the code right now. Please try again.') };
+    }
+    return data || { ok: false, error: 'Could not verify the code right now. Please try again.' };
   } catch (err) {
-    return { ok: false, error: String(err?.message || err) };
+    reportDevError('supabase.submitMomoChargeOtp.catch', err, { reference });
+    return { ok: false, error: friendlyErrorMessage(err, 'Connection error verifying code. Please try again.') };
   }
 }
 

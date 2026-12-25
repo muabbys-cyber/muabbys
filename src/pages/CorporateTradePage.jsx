@@ -21,6 +21,8 @@ import TradeFaqAccordion from '../components/TradeFaqAccordion';
 import { DrawSkyRule, MaskedHeading, ScrollFlyIn } from '../components/EditorialReveal';
 import { ImageWithSkeleton } from '../components/Skeletons';
 import { mergeSiteContent } from '../lib/siteContent';
+import PaymentProcessingOverlay from '../components/PaymentProcessingOverlay';
+import { friendlyErrorMessage, reportDevError } from '../lib/errorMonitor';
 import WhatsAppLogo from '../components/WhatsAppLogo';
 
 const USE_CASES = [
@@ -164,9 +166,23 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
       fulfillment_status: 'new',
     };
 
-    await saveOrderToSupabase(payload);
-    setSubmitting(false);
-    setSubmitted({ ...form, refCode, estimatedQty });
+    try {
+      const res = await saveOrderToSupabase(payload);
+      if (!res?.ok) {
+        reportDevError('corporate.quoteSave', res?.error || 'Quote save failed', { refCode });
+      }
+      setSubmitting(false);
+      setSubmitted({ ...form, refCode, estimatedQty });
+    } catch (err) {
+      reportDevError('corporate.quoteSave.catch', err, { refCode });
+      setSubmitting(false);
+      setError(
+        friendlyErrorMessage(
+          err,
+          'Could not submit your quote right now. Please try again or reach us directly on WhatsApp.'
+        )
+      );
+    }
   };
 
   const buildCorporateWhatsAppUrl = (data) => {
@@ -193,6 +209,11 @@ export default function CorporateTradePage({ settings, onJumpToWholesale }) {
 
   return (
     <div className="bg-white">
+      <PaymentProcessingOverlay
+        open={submitting}
+        title="Sending Quote Request"
+        subtitle="Logging your bulk inquiry with Abigail's Trade Desk..."
+      />
       {/* Executive Deep-Navy Corporate Header (Compact Side-by-Side on Mobile & Desktop!) */}
       <section className="relative overflow-hidden bg-[#0B2E52] text-white border-b-4 border-[#EF232A]">
         <svg
