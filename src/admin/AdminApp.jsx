@@ -207,7 +207,19 @@ export default function AdminApp() {
     supabase.auth
       .getSession()
       .then(async ({ data }) => {
-        await applyCheckedSession(data.session);
+        let activeSession = data.session;
+        if (activeSession?.expires_at && activeSession.expires_at * 1000 <= Date.now() + 60000) {
+          const refreshed = await supabase.auth.refreshSession().catch(() => ({ data: { session: null }, error: true }));
+          if (refreshed?.error || !refreshed?.data?.session) {
+            await supabase.auth.signOut().catch(() => {});
+            setSession(null);
+            setAuthMsg('Your admin session expired. Please sign in again.');
+            setAuthLoading(false);
+            return;
+          }
+          activeSession = refreshed.data.session;
+        }
+        await applyCheckedSession(activeSession);
         setAuthLoading(false);
       })
       .catch(() => {
@@ -274,7 +286,7 @@ export default function AdminApp() {
     window.__adminNotice = setTimeout(() => setStatusNotice({ type: 'ok', text: '' }), 3800);
   };
 
-  async function loadAllData(silent = false) {
+  async function loadAllData(silent = false, retriedJwt = false) {
     if (!silent) setDataLoading(true);
     setLoadError('');
     try {
@@ -289,6 +301,20 @@ export default function AdminApp() {
 
       const firstErr = pRes.error || hRes.error || oRes.error || sRes.error;
       if (firstErr) {
+        const isJwtExpired =
+          /jwt expired/i.test(firstErr.message || '') || firstErr.code === 'PGRST301';
+        if (isJwtExpired && !retriedJwt) {
+          const refreshed = await supabase.auth
+            .refreshSession()
+            .catch(() => ({ data: { session: null }, error: true }));
+          if (!refreshed?.error && refreshed?.data?.session) {
+            return loadAllData(silent, true);
+          }
+          await supabase.auth.signOut().catch(() => {});
+          setSession(null);
+          setAuthMsg('Your admin session expired. Please sign in again.');
+          return;
+        }
         setLoadError(`Could not sync all shop records: ${firstErr.message}`);
       }
 
