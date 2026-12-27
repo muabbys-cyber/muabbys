@@ -1,32 +1,43 @@
-export const NEW_CORK_BATCH_FLAG = 'cork_batch_dec27_synced';
+export const NEW_CORK_BATCH_FLAG = 'cork_batch_dec27_v2_synced';
 
 export const UPDATED_EXISTING_SANDALS = {
   'sandal-01-black-double-buckle-cork': {
+    name: 'Black Leather Birk (Birkenstock-Style) Cork Sandals',
     retail_price: 230,
     wholesale_price: 180,
     featured: true,
-    badge: 'New Studio Edit',
+    badge: 'Birk · Studio Edit',
+    description:
+      'Classic smooth black leather Birkenstock-style (Birk / Beck) double-buckle cork sandals with polished silver buckles and a contoured suede-lined footbed. Available for single-pair retail or wholesale packs from 6 pairs.',
     image_url: '/products/sandals/sandal-01-black-double-buckle-cork.webp',
   },
   'sandal-02-brown-suede-double-buckle-cork': {
+    name: 'Espresso Suede Birk (Birkenstock-Style) Cork Sandals',
     retail_price: 230,
     wholesale_price: 180,
     featured: true,
-    badge: 'New Studio Edit',
+    badge: 'Birk · Studio Edit',
+    description:
+      'Dark espresso brown brushed suede Birkenstock-style (Birk / Beck) double-buckle cork sandals with brushed silver buckles and ergonomic contoured cork sole. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     image_url: '/products/sandals/sandal-02-brown-suede-double-buckle-cork.webp',
+  },
+  'sandal-04-navy-blue-double-buckle-cork': {
+    name: 'Navy Blue Birk (Birkenstock-Style) Cork Sandals',
+    description:
+      'Navy blue textured Birkenstock-style (Birk / Beck) double-buckle sandals on an ergonomic suede-lined contoured cork footbed. Available for retail or mixed-size wholesale packs from 6 pairs.',
   },
 };
 
 export const NEW_CORK_BATCH_PRODUCTS = [
   {
     slug: 'sandal-09-teal-suede-velcro-cork',
-    name: 'Teal Suede Velcro Cork Sandals',
+    name: 'Teal Suede Birk Velcro Cork Sandals',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Brushed Suede & Contoured Cork',
+    material: 'Brushed Suede & Contoured Cork (Birk Style)',
     color: 'Deep Teal',
     description:
-      'Teal Suede Velcro Cork Sandals crafted with soft petrol-blue brushed suede dual velcro straps, contrast tonal stitching, and an ergonomic suede-lined contoured cork footbed. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Teal Suede Birkenstock-style (Birk / Beck) Velcro Cork Sandals crafted with soft petrol-blue brushed suede dual velcro straps, contrast tonal stitching, and an ergonomic suede-lined contoured cork footbed. Retail GH₵ 230 or mixed-size wholesale packs from 6 pairs at GH₵ 180.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -34,7 +45,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-09-teal-suede-velcro-cork.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'New Arrival',
+    badge: 'Birk · New Arrival',
     featured: true,
     in_stock: true,
     is_preorder: false,
@@ -43,13 +54,13 @@ export const NEW_CORK_BATCH_PRODUCTS = [
   },
   {
     slug: 'sandal-10-burnt-orange-suede-double-buckle-cork',
-    name: 'Burnt Orange Suede Double Buckle Cork Sandals',
+    name: 'Burnt Orange Suede Birk (Birkenstock-Style) Cork Sandals',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Brushed Suede & Contoured Cork',
+    material: 'Brushed Suede & Contoured Cork (Birk Style)',
     color: 'Burnt Orange',
     description:
-      'Burnt Orange Suede Double Buckle Cork Sandals featuring plush rust-orange suede straps, antique bronze metal buckles, and a breathable contoured cork footbed for effortless all-day wear. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Burnt Orange Suede Birkenstock-style (Birk / Beck) Double Buckle Cork Sandals featuring plush rust-orange suede straps, antique bronze metal buckles, and a breathable contoured cork footbed for effortless all-day wear. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -57,7 +68,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-10-burnt-orange-suede-double-buckle-cork.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'New Arrival',
+    badge: 'Birk · New Arrival',
     featured: true,
     in_stock: true,
     is_preorder: false,
@@ -66,13 +77,13 @@ export const NEW_CORK_BATCH_PRODUCTS = [
   },
   {
     slug: 'sandal-11-chestnut-leather-double-buckle-cork',
-    name: 'Chestnut Leather Double Buckle Cork Sandals',
+    name: 'Chestnut Leather Birk (Birkenstock-Style) Cork Sandals',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Smooth Leather & Contoured Cork',
+    material: 'Smooth Leather & Contoured Cork (Birk Style)',
     color: 'Chestnut Brown',
     description:
-      'Chestnut Leather Double Buckle Cork Sandals finished in warm cognac smooth leather with adjustable brushed silver buckles and a cushioned contoured cork sole. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Chestnut Leather Birkenstock-style (Birk / Beck) Double Buckle Cork Sandals finished in warm cognac smooth leather with adjustable brushed silver buckles and a cushioned contoured cork sole. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -80,7 +91,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-11-chestnut-leather-double-buckle-cork.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'New Arrival',
+    badge: 'Birk · New Arrival',
     featured: true,
     in_stock: true,
     is_preorder: false,
@@ -89,13 +100,13 @@ export const NEW_CORK_BATCH_PRODUCTS = [
   },
   {
     slug: 'sandal-12-jet-black-suede-double-buckle-cork',
-    name: 'Jet Black Suede Double Buckle Cork Sandals',
+    name: 'Jet Black Suede Birk (Birkenstock-Style) Cork Sandals',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Brushed Suede & Contoured Cork',
+    material: 'Brushed Suede & Contoured Cork (Birk Style)',
     color: 'Jet Black',
     description:
-      'Jet Black Suede Double Buckle Cork Sandals crafted in rich matte-black brushed suede with polished silver buckles on a supportive suede-lined cork footbed. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Jet Black Suede Birkenstock-style (Birk / Beck) Double Buckle Cork Sandals crafted in rich matte-black brushed suede with polished silver buckles on a supportive suede-lined cork footbed. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -103,7 +114,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-12-jet-black-suede-double-buckle-cork.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'New Arrival',
+    badge: 'Birk · New Arrival',
     featured: true,
     in_stock: true,
     is_preorder: false,
@@ -112,13 +123,13 @@ export const NEW_CORK_BATCH_PRODUCTS = [
   },
   {
     slug: 'sandal-13-royal-blue-suede-double-buckle-cork',
-    name: 'Royal Blue Suede Double Buckle Cork Sandals',
+    name: 'Royal Blue Suede Birk (Birkenstock-Style) Cork Sandals',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Brushed Suede & Contoured Cork',
+    material: 'Brushed Suede & Contoured Cork (Birk Style)',
     color: 'Royal Blue',
     description:
-      'Royal Blue Suede Double Buckle Cork Sandals in standout cobalt brushed suede paired with silver metal buckles and a natural contoured cork sole. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Royal Blue Suede Birkenstock-style (Birk / Beck) Double Buckle Cork Sandals in standout cobalt brushed suede paired with silver metal buckles and a natural contoured cork sole. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -126,7 +137,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-13-royal-blue-suede-double-buckle-cork.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'New Arrival',
+    badge: 'Birk · New Arrival',
     featured: true,
     in_stock: true,
     is_preorder: false,
@@ -141,7 +152,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     material: 'Washed Distressed Denim',
     color: 'Washed Indigo',
     description:
-      'Distressed Blue Denim Wide-Band Slides crafted from authentic washed indigo denim with raw frayed trim, ripped thread detailing, tan leather side patch, and denim-wrapped comfort footbed. Available for single-pair retail or mixed-size wholesale packs from 6 pairs.',
+      'Distressed Blue Denim Wide-Band Slides crafted from authentic washed indigo denim with raw frayed trim, ripped thread detailing, tan leather side patch, and denim-wrapped comfort footbed. Retail GH₵ 230 or wholesale GH₵ 180 from 6 pairs.',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -158,13 +169,13 @@ export const NEW_CORK_BATCH_PRODUCTS = [
   },
   {
     slug: 'sandal-14-wholesale-cork-sandals-trio-lineup',
-    name: 'Suede Cork Sandals Assorted Wholesale Lineup',
+    name: 'Suede Birk (Birkenstock-Style) Cork Sandals Wholesale Lineup',
     category: 'Sandals',
     gender: 'Unisex',
-    material: 'Brushed Suede & Contoured Cork',
+    material: 'Brushed Suede & Contoured Cork (Birk Style)',
     color: 'Black · Orange · Royal Blue',
     description:
-      'Assorted Suede Double-Buckle Cork Sandals lineup featuring Jet Black, Burnt Orange, and Royal Blue colorways — ideal for boutique resellers ordering mixed colors and sizes 40–45 at GH₵ 180/pair wholesale (from 6 pairs).',
+      'Assorted Suede Birkenstock-style (Birk / Beck) Double-Buckle Cork Sandals lineup featuring Jet Black, Burnt Orange, and Royal Blue colorways — ideal for boutique resellers ordering mixed colors and sizes 40–45 at GH₵ 180/pair wholesale (from 6 pairs).',
     retail_price: 230,
     wholesale_price: 180,
     wholesale_moq: 6,
@@ -172,7 +183,7 @@ export const NEW_CORK_BATCH_PRODUCTS = [
     image_url: '/products/sandals/sandal-14-wholesale-cork-sandals-trio-lineup.webp',
     onfoot_image_url: null,
     gallery_urls: [],
-    badge: 'Wholesale Pack',
+    badge: 'Birk · Wholesale Pack',
     featured: true,
     in_stock: true,
     is_preorder: false,

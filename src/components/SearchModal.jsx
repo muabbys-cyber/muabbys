@@ -45,7 +45,10 @@ export default function SearchModal({
     return products.filter((p) => {
       if (category !== 'All' && p.category !== category) return false;
       if (!q) return true;
-      const hay = `${p.name || ''} ${p.category || ''} ${p.gender || ''} ${p.color || ''} ${p.material || ''} ${p.description || ''}`.toLowerCase();
+      const hay = `${p.name || ''} ${p.category || ''} ${p.gender || ''} ${p.color || ''} ${p.material || ''} ${p.description || ''} ${p.badge || ''}`.toLowerCase();
+      if (['beck', 'becks', 'birk', 'birks', 'birkenstock'].includes(q)) {
+        return hay.includes('cork') || hay.includes('birk') || hay.includes('beck') || hay.includes('birkenstock');
+      }
       return hay.includes(q);
     });
   }, [products, query, category]);
@@ -81,7 +84,7 @@ export default function SearchModal({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search slippers, loafers, half shoes, Ahenema, ladies, kids..."
+                placeholder="Search Birk / Beck sandals, slippers, loafers, half shoes, Ahenema..."
                 className="flex-1 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
               />
               {query && (
@@ -130,7 +133,7 @@ export default function SearchModal({
                 <div className="py-12 text-center space-y-2">
                   <p className="font-editorial text-xl text-[#0B2E52]">No matching pairs found</p>
                   <p className="text-xs text-slate-500">
-                    Try searching &ldquo;slippers&rdquo;, &ldquo;loafer&rdquo;, &ldquo;black&rdquo;, &ldquo;brown&rdquo;, or &ldquo;Ahenema&rdquo;.
+                    Try searching &ldquo;Birk&rdquo;, &ldquo;Beck&rdquo;, &ldquo;slippers&rdquo;, &ldquo;loafer&rdquo;, &ldquo;denim&rdquo;, or &ldquo;Ahenema&rdquo;.
                   </p>
                 </div>
               ) : (

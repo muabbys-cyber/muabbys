@@ -8,51 +8,51 @@ const DEFAULT_OG_IMAGE = `${SITE_URL}/brand/banner-wholesale-stock.webp`;
 
 const ROUTE_SEO = {
   '/': {
-    title: "Muabby's Collection — Handcrafted Footwear in Ghana | Wholesale & Retail",
+    title: "Muabbys (Muabby's Collection) — Handcrafted Footwear, Birk Sandals & Wholesale in Ghana",
     description:
-      "Shop 72+ handcrafted leather slippers, classic loafers, backless half shoes, and royal Ghanaian Ahenema sandals at Muabby's Collection. Retail single pairs & wholesale cartons from 6 pairs with nationwide Ghana delivery.",
+      "Shop Muabbys (Muabby's Collection) — 79+ handcrafted leather slippers, Birkenstock-style Birk (Beck) cork sandals, distressed denim slides, loafers, backless half shoes, and royal Ahenema. Retail single pairs & wholesale cartons from 6 pairs with nationwide Ghana delivery.",
     image: DEFAULT_OG_IMAGE,
   },
   '/about': {
-    title: "About Muabby's Collection — Ghana's Handcrafted Footwear House",
+    title: "About Muabbys (Muabby's Collection) — Ghana's Handcrafted Footwear House",
     description:
-      "Meet Abigail and discover Muabby's Collection — a Ghanaian wholesale and retail footwear house built on clean leather finishing, honest sizing, and dependable 16-region delivery.",
+      "Meet Abigail and discover Muabbys (Muabby's Collection) — a Ghanaian wholesale and retail footwear house built on clean leather finishing, Birk cork sandals, honest sizing, and dependable 16-region delivery.",
     image: `${SITE_URL}/brand/banner-personal-wear.webp`,
   },
   '/corporate': {
-    title: "Wholesale, Wedding & Corporate Footwear Supply in Ghana | Muabby's Collection",
+    title: "Wholesale, Wedding & Corporate Footwear Supply in Ghana | Muabbys (Muabby's Collection)",
     description:
-      "Order mixed-size wholesale footwear cartons from 6 pairs, wedding groomsmen Ahenema sets, or corporate gifts in Ghana. Fast official quotes & invoices within 2 hours.",
+      "Order mixed-size wholesale footwear cartons from 6 pairs, Birk cork sandals (GHS 180 wholesale), wedding groomsmen Ahenema sets, or corporate gifts from Muabbys in Ghana.",
     image: `${SITE_URL}/brand/corporate-founder.webp`,
   },
   '/contact': {
-    title: "Contact Muabby's Collection — WhatsApp (+233 59 753 5543) & Ghana Delivery",
+    title: "Contact Muabbys (Muabby's Collection) — WhatsApp (+233 59 753 5543) & Ghana Delivery",
     description:
-      "Talk directly with Abigail & our shop team for same-day local rider delivery, nationwide VIP/OA/STC parcel orders, size help, or wholesale bulk footwear across Ghana.",
+      "Talk directly with Abigail & the Muabbys shop team for nationwide Ghana delivery, size help, or wholesale bulk footwear across all 16 regions.",
     image: `${SITE_URL}/brand/abigail-founder.jpg`,
   },
   '/delivery': {
-    title: "Delivery & Shipping Policy (All 16 Regions of Ghana) | Muabby's Collection",
+    title: "Delivery & Shipping Policy (All 16 Regions of Ghana) | Muabbys",
     description:
-      "Same-day local rider delivery in Kumasi & Accra plus next-day VIP, OA & STC parcel delivery across all 16 regions of Ghana. Customers pay rider/parcel fees directly on delivery.",
+      "Nationwide delivery across all 16 regions of Ghana via local dispatch riders and VIP, OA & STC parcel couriers. Customers pay rider/parcel fees directly on delivery.",
     image: DEFAULT_OG_IMAGE,
   },
   '/returns': {
-    title: "Returns, Size Exchanges & Refunds Policy | Muabby's Collection Ghana",
+    title: "Returns, Size Exchanges & Refunds Policy | Muabbys (Muabby's Collection)",
     description:
-      "48-hour unworn size exchange policy, wholesale carton WhatsApp video checks before dispatch, and clear Paystack / MoMo refund guidelines at Muabby's Collection.",
+      "48-hour unworn size exchange policy, wholesale carton WhatsApp video checks before dispatch, and clear Paystack / MoMo refund guidelines at Muabbys.",
     image: DEFAULT_OG_IMAGE,
   },
   '/privacy': {
-    title: "Privacy & Cookie Policy | Muabby's Collection Ghana",
+    title: "Privacy & Cookie Policy | Muabbys (Muabby's Collection)",
     description:
-      "How Muabby's Collection protects your order details under Ghana's Data Protection Act, Paystack payment security, and your cookie preferences.",
+      "How Muabbys (Muabby's Collection) protects your order details under Ghana's Data Protection Act, Paystack payment security, and your cookie preferences.",
     image: DEFAULT_OG_IMAGE,
   },
   '/terms': {
-    title: "Terms of Service | Muabby's Collection Ghana",
+    title: "Terms of Service | Muabbys (Muabby's Collection)",
     description:
-      "Plain-English retail, wholesale (6/12/24+ pairs), Pre-Order, and corporate order terms for Muabby's Collection (muabbys.com).",
+      "Plain-English retail, wholesale (6/12/24+ pairs), Pre-Order, and corporate order terms for Muabbys (Muabby's Collection, muabbys.com).",
     image: DEFAULT_OG_IMAGE,
   },
 };
@@ -90,8 +90,8 @@ export function updateRouteSeo(pathname = '/', activeProduct = null) {
     const preLabel = activeProduct.is_preorder
       ? `Pre-Order (${activeProduct.preorder_eta || 'Ready in 5–7 days'}) · `
       : '';
-    const title = `${activeProduct.name} — GHS ${activeProduct.retail_price} | Muabby's Collection Ghana`;
-    const description = `${preLabel}${activeProduct.name} (${activeProduct.category}). Retail GHS ${activeProduct.retail_price} · Wholesale (${activeProduct.wholesale_moq || 6}+ pairs) GHS ${activeProduct.wholesale_price}/pair. Order on WhatsApp +233 59 753 5543 or Paystack MoMo.`;
+    const title = `${activeProduct.name} — GHS ${activeProduct.retail_price} | Muabbys (Muabby's Collection)`;
+    const description = `${preLabel}${activeProduct.name} (${activeProduct.category}) at Muabbys Ghana. Retail GHS ${activeProduct.retail_price} · Wholesale (${activeProduct.wholesale_moq || 6}+ pairs) GHS ${activeProduct.wholesale_price}/pair. Order on WhatsApp +233 59 753 5543 or Paystack MoMo.`;
 
     document.title = title;
     upsertMeta('name', 'description', description);

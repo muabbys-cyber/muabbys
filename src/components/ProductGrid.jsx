@@ -57,13 +57,12 @@ export default function ProductGrid({
           : genderFilter === 'Unisex'
           ? pGender === 'Unisex'
           : pGender === genderFilter || (genderFilter !== 'Kids' && pGender === 'Unisex');
+      const hay = `${p.name || ''} ${p.category || ''} ${pGender} ${p.material || ''} ${p.color || ''} ${p.description || ''} ${p.badge || ''}`.toLowerCase();
       const qOk =
         !q ||
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        pGender.toLowerCase().includes(q) ||
-        (p.material || '').toLowerCase().includes(q) ||
-        (p.color || '').toLowerCase().includes(q);
+        (['beck', 'becks', 'birk', 'birks', 'birkenstock'].includes(q)
+          ? hay.includes('cork') || hay.includes('birk') || hay.includes('beck') || hay.includes('birkenstock')
+          : hay.includes(q));
       return catOk && genderOk && qOk;
     });
 

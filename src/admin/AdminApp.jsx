@@ -307,6 +307,11 @@ export default function AdminApp() {
           if (missing.length > 0) {
             await supabase.from('products').insert(missing);
           }
+          for (const item of NEW_CORK_BATCH_PRODUCTS) {
+            if (existingSlugs.has(item.slug)) {
+              await supabase.from('products').update(item).eq('slug', item.slug);
+            }
+          }
           for (const [slug, patch] of Object.entries(UPDATED_EXISTING_SANDALS)) {
             if (existingSlugs.has(slug)) {
               await supabase.from('products').update(patch).eq('slug', slug);

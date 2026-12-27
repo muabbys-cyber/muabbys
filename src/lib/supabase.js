@@ -88,9 +88,12 @@ export async function fetchStoreData() {
     let products = rawProducts;
     if (!isCorkBatchSynced) {
       const existingSlugs = new Set(rawProducts.map((p) => p.slug));
-      const patched = rawProducts.map((p) =>
-        UPDATED_EXISTING_SANDALS[p.slug] ? { ...p, ...UPDATED_EXISTING_SANDALS[p.slug] } : p
-      );
+      const newMap = Object.fromEntries(NEW_CORK_BATCH_PRODUCTS.map((p) => [p.slug, p]));
+      const patched = rawProducts.map((p) => {
+        if (UPDATED_EXISTING_SANDALS[p.slug]) return { ...p, ...UPDATED_EXISTING_SANDALS[p.slug] };
+        if (newMap[p.slug]) return { ...p, ...newMap[p.slug] };
+        return p;
+      });
       const missingNew = NEW_CORK_BATCH_PRODUCTS.filter((p) => !existingSlugs.has(p.slug));
       products = [...missingNew, ...patched].sort(
         (a, b) => Number(a.sort_order ?? 999) - Number(b.sort_order ?? 999)
