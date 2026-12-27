@@ -63,6 +63,19 @@ function detectGhanaMomoProvider(phone) {
   return null;
 }
 
+const CUSTOMER_PROFILE_STORAGE_KEY = 'muabbys_customer_profile_v1';
+
+function readSavedCustomerProfile() {
+  try {
+    const raw = localStorage.getItem(CUSTOMER_PROFILE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function BagCheckoutDrawer({
   open,
   items,
@@ -74,16 +87,22 @@ export default function BagCheckoutDrawer({
 }) {
   const [step, setStep] = useState('bag'); // 'bag' | 'checkout' | 'done'
   const [regionId, setRegionId] = useState('kumasi');
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    city: 'Kumasi',
-    address: '',
-    notes: '',
+  const [form, setForm] = useState(() => {
+    const saved = readSavedCustomerProfile();
+    return {
+      name: saved?.name || '',
+      phone: saved?.phone || '',
+      email: saved?.email || '',
+      city: saved?.city || 'Kumasi',
+      address: saved?.address || '',
+      notes: '',
+    };
   });
   const [payMode, setPayMode] = useState('momo'); // 'momo' | 'card'
-  const [momoProvider, setMomoProvider] = useState('mtn');
+  const [momoProvider, setMomoProvider] = useState(() => {
+    const saved = readSavedCustomerProfile();
+    return (saved?.phone && detectGhanaMomoProvider(saved.phone)) || 'mtn';
+  });
   const [momoPending, setMomoPending] = useState(null);
   const [momoOtp, setMomoOtp] = useState('');
   const [momoChecking, setMomoChecking] = useState(false);
@@ -98,6 +117,25 @@ export default function BagCheckoutDrawer({
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [promoMsg, setPromoMsg] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
+
+  // Remember customer name, phone & delivery location on this device for 1-tap repeat checkout
+  useEffect(() => {
+    try {
+      if (!form.name && !form.phone && !form.address && !form.email) return;
+      localStorage.setItem(
+        CUSTOMER_PROFILE_STORAGE_KEY,
+        JSON.stringify({
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          city: form.city,
+          address: form.address,
+        })
+      );
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [form.name, form.phone, form.email, form.city, form.address]);
 
   // Auto-poll Mobile Money status every 3.5s while buyer approves PIN on their phone
   useEffect(() => {
