@@ -40,6 +40,12 @@ import {
   NEW_CORK_BATCH_PRODUCTS,
   UPDATED_EXISTING_SANDALS,
 } from '../lib/newCorkBatch';
+import {
+  PAYSTACK_BULK_FEE_FLAG,
+  calcPaystackFee,
+  calcPriceWithPaystackFee,
+  estimateTakeHome,
+} from '../lib/paystackFee';
 import { mergeSiteContent } from '../lib/siteContent';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { openPrintableProforma } from '../lib/proforma';
@@ -182,7 +188,31 @@ export default function AdminApp() {
   const [prodGenderFilter, setProdGenderFilter] = useState('All');
   const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'retail' | 'wholesale' | 'preorder' | 'corporate'
   const [editingProduct, setEditingProduct] = useState(null);
+  const [autoAddPaystackFee, setAutoAddPaystackFee] = useState(true);
+  const [baseRetailInput, setBaseRetailInput] = useState('');
+  const [baseWholesaleInput, setBaseWholesaleInput] = useState('');
   const [customSizeInput, setCustomSizeInput] = useState('');
+
+  const openProductEditor = (prod, isNew = false) => {
+    if (isNew || !prod?.id) {
+      const baseRet = Number(prod?.retail_price || BLANK_PRODUCT.retail_price);
+      const baseWhl = Number(prod?.wholesale_price || BLANK_PRODUCT.wholesale_price);
+      setAutoAddPaystackFee(true);
+      setBaseRetailInput(String(baseRet));
+      setBaseWholesaleInput(String(baseWhl));
+      setEditingProduct({
+        ...BLANK_PRODUCT,
+        ...(prod || {}),
+        retail_price: calcPriceWithPaystackFee(baseRet),
+        wholesale_price: calcPriceWithPaystackFee(baseWhl),
+      });
+    } else {
+      setAutoAddPaystackFee(false);
+      setBaseRetailInput(String(estimateTakeHome(prod.retail_price) || ''));
+      setBaseWholesaleInput(String(estimateTakeHome(prod.wholesale_price) || ''));
+      setEditingProduct({ ...prod });
+    }
+  };
   const [newCategoryInput, setNewCategoryInput] = useState('');
   const [savingCategories, setSavingCategories] = useState(false);
   const [editingOrderPayment, setEditingOrderPayment] = useState(null);
@@ -328,19 +358,35 @@ export default function AdminApp() {
         !loadedSettings?.site_content?.[NEW_CORK_BATCH_FLAG]
       ) {
         try {
+          const alreadyHasFee = Boolean(loadedSettings?.site_content?.[PAYSTACK_BULK_FEE_FLAG]);
+          const maybeFee = (n) => (alreadyHasFee ? calcPriceWithPaystackFee(n) : n);
           const existingSlugs = new Set(loadedProducts.map((p) => p.slug));
-          const missing = NEW_CORK_BATCH_PRODUCTS.filter((p) => !existingSlugs.has(p.slug));
+          const missing = NEW_CORK_BATCH_PRODUCTS.filter((p) => !existingSlugs.has(p.slug)).map((p) => ({
+            ...p,
+            retail_price: maybeFee(p.retail_price),
+            wholesale_price: maybeFee(p.wholesale_price),
+          }));
           if (missing.length > 0) {
             await supabase.from('products').insert(missing);
           }
           for (const item of NEW_CORK_BATCH_PRODUCTS) {
             if (existingSlugs.has(item.slug)) {
-              await supabase.from('products').update(item).eq('slug', item.slug);
+              await supabase
+                .from('products')
+                .update({
+                  ...item,
+                  retail_price: maybeFee(item.retail_price),
+                  wholesale_price: maybeFee(item.wholesale_price),
+                })
+                .eq('slug', item.slug);
             }
           }
           for (const [slug, patch] of Object.entries(UPDATED_EXISTING_SANDALS)) {
             if (existingSlugs.has(slug)) {
-              await supabase.from('products').update(patch).eq('slug', slug);
+              const finalPatch = { ...patch };
+              if (finalPatch.retail_price) finalPatch.retail_price = maybeFee(finalPatch.retail_price);
+              if (finalPatch.wholesale_price) finalPatch.wholesale_price = maybeFee(finalPatch.wholesale_price);
+              await supabase.from('products').update(finalPatch).eq('slug', slug);
             }
           }
           const nextSiteContent = {
@@ -360,6 +406,45 @@ export default function AdminApp() {
           loadedSettings = { ...loadedSettings, site_content: nextSiteContent };
         } catch {
           // non-blocking; storefront fallback still displays them until synced
+        }
+      }
+
+      // One-time authenticated sync: bake 1.95% Paystack charge into all already-posted products
+      if (
+        loadedProducts.length > 0 &&
+        loadedSettings &&
+        !loadedSettings?.site_content?.[PAYSTACK_BULK_FEE_FLAG]
+      ) {
+        try {
+          await Promise.all(
+            loadedProducts.map((p) =>
+              supabase
+                .from('products')
+                .update({
+                  retail_price: calcPriceWithPaystackFee(p.retail_price) || p.retail_price,
+                  wholesale_price: calcPriceWithPaystackFee(p.wholesale_price) || p.wholesale_price,
+                })
+                .eq('id', p.id)
+            )
+          );
+          const nextSiteContent = {
+            ...(loadedSettings.site_content || {}),
+            [PAYSTACK_BULK_FEE_FLAG]: true,
+          };
+          await supabase
+            .from('store_settings')
+            .update({ site_content: nextSiteContent })
+            .eq('id', 1);
+          const refreshed = await supabase
+            .from('products')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false });
+          if (refreshed.data) loadedProducts = refreshed.data;
+          loadedSettings = { ...loadedSettings, site_content: nextSiteContent };
+          notify('1.95% Paystack charge applied cleanly to all existing products!');
+        } catch {
+          // non-blocking
         }
       }
 
@@ -898,6 +983,28 @@ export default function AdminApp() {
         .filter((o) => o.fulfillment_status !== 'cancelled' && o.payment_status === 'paid')
         .reduce((sum, o) => sum + Number(o.total_amount || 0), 0),
     [orders]
+  );
+
+  const totalPaystackFees = useMemo(
+    () =>
+      Number(
+        orders
+          .filter(
+            (o) =>
+              o.fulfillment_status !== 'cancelled' &&
+              o.payment_status === 'paid' &&
+              (/paystack|momo|card/i.test(String(o.payment_method || '')) ||
+                Boolean(o.payment_reference))
+          )
+          .reduce((sum, o) => sum + calcPaystackFee(o.total_amount), 0)
+          .toFixed(2)
+      ),
+    [orders]
+  );
+
+  const netTakeHomeRevenue = useMemo(
+    () => Math.max(0, Number((totalRevenue - totalPaystackFees).toFixed(2))),
+    [totalRevenue, totalPaystackFees]
   );
 
   const pendingOrdersCount = useMemo(
@@ -1567,6 +1674,37 @@ export default function AdminApp() {
                 </div>
               </div>
 
+              {/* Live Gross Sales, Paystack 1.95% Fees & Net Take-Home Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="bg-white border border-slate-200 p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                    Gross Paid Sales
+                  </div>
+                  <div className="font-editorial text-2xl font-bold text-[#0B2E52] mt-1">
+                    GHS {totalRevenue.toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">All confirmed paid orders</div>
+                </div>
+                <div className="bg-white border border-slate-200 p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-amber-700">
+                    Paystack Fees (1.95%)
+                  </div>
+                  <div className="font-editorial text-2xl font-bold text-amber-700 mt-1">
+                    -GHS {totalPaystackFees.toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Covered automatically in store prices</div>
+                </div>
+                <div className="bg-[#0B2E52] text-white border border-[#0B2E52] p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#FFD400]">
+                    Net Take-Home Payout
+                  </div>
+                  <div className="font-editorial text-2xl font-bold text-white mt-1">
+                    GHS {netTakeHomeRevenue.toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-white/75 mt-0.5">Real payout after online payment fees</div>
+                </div>
+              </div>
+
               {/* Quick Action Grid (2x2 on Mobile) */}
               <div className="bg-white border border-slate-200 p-4 sm:p-5">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B2E52] mb-3">
@@ -1577,7 +1715,7 @@ export default function AdminApp() {
                     type="button"
                     onClick={() => {
                       setTab('catalog');
-                      setEditingProduct({ ...BLANK_PRODUCT });
+                      openProductEditor(BLANK_PRODUCT, true);
                     }}
                     className="p-3.5 border border-slate-200 hover:border-[#2B9FD9] bg-[#EEF8FD] text-left cursor-pointer"
                   >
@@ -1757,10 +1895,13 @@ export default function AdminApp() {
                     type="button"
                     onClick={() => {
                       setCustomSizeInput('');
-                      setEditingProduct({
-                        ...BLANK_PRODUCT,
-                        category: storeCategories[0] || 'Slippers',
-                      });
+                      openProductEditor(
+                        {
+                          ...BLANK_PRODUCT,
+                          category: storeCategories[0] || 'Slippers',
+                        },
+                        true
+                      );
                     }}
                     className="px-4 py-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
@@ -1815,7 +1956,7 @@ export default function AdminApp() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditingProduct({ ...BLANK_PRODUCT })}
+                      onClick={() => openProductEditor(BLANK_PRODUCT, true)}
                       className="px-4 py-2 bg-[#2B9FD9] text-white text-xs font-bold cursor-pointer"
                     >
                       + Add Footwear
@@ -1862,7 +2003,7 @@ export default function AdminApp() {
                         <div className="p-2 pt-0 grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
-                            onClick={() => setEditingProduct({ ...p })}
+                            onClick={() => openProductEditor(p, false)}
                             className="py-1.5 bg-[#EEF8FD] text-[#0B2E52] text-[11px] font-bold inline-flex items-center justify-center gap-1"
                           >
                             <Pencil className="w-3 h-3" />
@@ -1940,7 +2081,7 @@ export default function AdminApp() {
                             <td className="px-4 py-3 text-right space-x-2">
                               <button
                                 type="button"
-                                onClick={() => setEditingProduct({ ...p })}
+                                onClick={() => openProductEditor(p, false)}
                                 className="px-3 py-1.5 border border-slate-200 hover:border-[#2B9FD9] text-[#0B2E52] font-bold cursor-pointer"
                               >
                                 Edit
@@ -2957,24 +3098,108 @@ export default function AdminApp() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Retail Price (GHS)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {autoAddPaystackFee ? 'Your Retail Price (GHS) *' : 'Store Retail Price (GHS) *'}
+                    </label>
                     <input
                       type="number"
                       required
-                      value={editingProduct.retail_price}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, retail_price: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300"
+                      value={autoAddPaystackFee ? baseRetailInput : editingProduct.retail_price}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (autoAddPaystackFee) {
+                          setBaseRetailInput(raw);
+                          setEditingProduct({
+                            ...editingProduct,
+                            retail_price: calcPriceWithPaystackFee(raw),
+                          });
+                        } else {
+                          setEditingProduct({ ...editingProduct, retail_price: raw });
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-xs font-bold border border-slate-300"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Wholesale Price (GHS / pair)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {autoAddPaystackFee
+                        ? 'Your Wholesale Price (GHS / pair) *'
+                        : 'Store Wholesale Price (GHS / pair) *'}
+                    </label>
                     <input
                       type="number"
                       required
-                      value={editingProduct.wholesale_price}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, wholesale_price: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300"
+                      value={autoAddPaystackFee ? baseWholesaleInput : editingProduct.wholesale_price}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (autoAddPaystackFee) {
+                          setBaseWholesaleInput(raw);
+                          setEditingProduct({
+                            ...editingProduct,
+                            wholesale_price: calcPriceWithPaystackFee(raw),
+                          });
+                        } else {
+                          setEditingProduct({ ...editingProduct, wholesale_price: raw });
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-xs font-bold border border-slate-300"
                     />
+                  </div>
+
+                  {/* Smart Auto-Add 1.95% Paystack Fee Helper (Retail & Wholesale) */}
+                  <div className="sm:col-span-2 p-3.5 bg-[#FEFCE8] border border-[#FFD400] space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0B2E52] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={autoAddPaystackFee}
+                          onChange={(e) => {
+                            const nextOn = e.target.checked;
+                            setAutoAddPaystackFee(nextOn);
+                            if (nextOn) {
+                              const seedRet = baseRetailInput || editingProduct.retail_price;
+                              const seedWhl = baseWholesaleInput || editingProduct.wholesale_price;
+                              setBaseRetailInput(String(seedRet || ''));
+                              setBaseWholesaleInput(String(seedWhl || ''));
+                              setEditingProduct((prev) => ({
+                                ...prev,
+                                retail_price: seedRet ? calcPriceWithPaystackFee(seedRet) : prev.retail_price,
+                                wholesale_price: seedWhl ? calcPriceWithPaystackFee(seedWhl) : prev.wholesale_price,
+                              }));
+                            }
+                          }}
+                          className="accent-[#0B2E52]"
+                        />
+                        Auto-add 1.95% online Paystack charge to store prices
+                      </label>
+                      {Number(editingProduct.retail_price) > 0 && (
+                        <span className="bg-emerald-700 text-white px-2.5 py-0.5 text-[10.5px] font-bold">
+                          Customer Pays: GHS {Number(editingProduct.retail_price).toLocaleString()} · Bulk GHS{' '}
+                          {Number(editingProduct.wholesale_price || 0).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                    {Number(editingProduct.retail_price) > 0 && (() => {
+                      const grossRet = Number(editingProduct.retail_price);
+                      const feeRet = calcPaystackFee(grossRet);
+                      const netRet = Number((grossRet - feeRet).toFixed(2));
+                      const grossWhl = Number(editingProduct.wholesale_price || 0);
+                      const feeWhl = calcPaystackFee(grossWhl);
+                      const netWhl = Number((grossWhl - feeWhl).toFixed(2));
+                      return (
+                        <p className="text-[11px] text-slate-700 leading-relaxed">
+                          Retail MoMo/Card: fee ~<strong>GHS {feeRet.toLocaleString()}</strong> →{' '}
+                          <strong className="text-emerald-800">you take home GHS {netRet.toLocaleString()}</strong>.
+                          {grossWhl > 0 && (
+                            <>
+                              {' '}Wholesale: fee ~<strong>GHS {feeWhl.toLocaleString()}</strong> →{' '}
+                              <strong className="text-emerald-800">you take home GHS {netWhl.toLocaleString()}/pair</strong>.
+                            </>
+                          )}{' '}
+                          On WhatsApp/Cash orders you keep the full store price.
+                        </p>
+                      );
+                    })()}
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">Material</label>

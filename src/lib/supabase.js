@@ -7,6 +7,10 @@ import {
   NEW_CORK_BATCH_PRODUCTS,
   UPDATED_EXISTING_SANDALS,
 } from './newCorkBatch';
+import {
+  PAYSTACK_BULK_FEE_FLAG,
+  calcPriceWithPaystackFee,
+} from './paystackFee';
 import { friendlyErrorMessage, reportDevError } from './errorMonitor';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ygkyiqxrwxlqacmsobsn.supabase.co';
@@ -80,10 +84,12 @@ export async function fetchStoreData() {
     if (heroRes.error) reportDevError('supabase.hero_slides', heroRes.error);
     if (setRes.error) reportDevError('supabase.store_settings', setRes.error);
 
-    const rawProducts = prodRes.data && prodRes.data.length > 0 ? prodRes.data : fallbackCatalog;
+    const isFromSupabase = Boolean(prodRes.data && prodRes.data.length > 0);
+    const rawProducts = isFromSupabase ? prodRes.data : fallbackCatalog;
     const heroSlides = heroRes.data && heroRes.data.length > 0 ? heroRes.data : fallbackHeroSlides;
     const rawSettings = setRes.data ? { ...DEFAULT_SETTINGS, ...setRes.data } : DEFAULT_SETTINGS;
     const isCorkBatchSynced = Boolean(rawSettings?.site_content?.[NEW_CORK_BATCH_FLAG]);
+    const isPaystackFeeSynced = Boolean(rawSettings?.site_content?.[PAYSTACK_BULK_FEE_FLAG]);
 
     let products = rawProducts;
     if (!isCorkBatchSynced) {
@@ -98,6 +104,15 @@ export async function fetchStoreData() {
       products = [...missingNew, ...patched].sort(
         (a, b) => Number(a.sort_order ?? 999) - Number(b.sort_order ?? 999)
       );
+    }
+
+    // Until /admin performs the one-time Supabase 1.95% price update, apply it live on display
+    if (isFromSupabase && !isPaystackFeeSynced) {
+      products = products.map((p) => ({
+        ...p,
+        retail_price: calcPriceWithPaystackFee(p.retail_price) || p.retail_price,
+        wholesale_price: calcPriceWithPaystackFee(p.wholesale_price) || p.wholesale_price,
+      }));
     }
 
     const settings = {
