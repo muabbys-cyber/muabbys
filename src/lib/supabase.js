@@ -2,6 +2,11 @@ import { createClient } from '@supabase/supabase-js';
 import fallbackCatalog from '../data/catalog.json';
 import fallbackHeroSlides from '../data/heroSlides.json';
 import { DEFAULT_SITE_CONTENT, mergeSiteContent } from './siteContent';
+import {
+  NEW_CORK_BATCH_FLAG,
+  NEW_CORK_BATCH_PRODUCTS,
+  UPDATED_EXISTING_SANDALS,
+} from './newCorkBatch';
 import { friendlyErrorMessage, reportDevError } from './errorMonitor';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ygkyiqxrwxlqacmsobsn.supabase.co';
@@ -75,9 +80,23 @@ export async function fetchStoreData() {
     if (heroRes.error) reportDevError('supabase.hero_slides', heroRes.error);
     if (setRes.error) reportDevError('supabase.store_settings', setRes.error);
 
-    const products = prodRes.data && prodRes.data.length > 0 ? prodRes.data : fallbackCatalog;
+    const rawProducts = prodRes.data && prodRes.data.length > 0 ? prodRes.data : fallbackCatalog;
     const heroSlides = heroRes.data && heroRes.data.length > 0 ? heroRes.data : fallbackHeroSlides;
     const rawSettings = setRes.data ? { ...DEFAULT_SETTINGS, ...setRes.data } : DEFAULT_SETTINGS;
+    const isCorkBatchSynced = Boolean(rawSettings?.site_content?.[NEW_CORK_BATCH_FLAG]);
+
+    let products = rawProducts;
+    if (!isCorkBatchSynced) {
+      const existingSlugs = new Set(rawProducts.map((p) => p.slug));
+      const patched = rawProducts.map((p) =>
+        UPDATED_EXISTING_SANDALS[p.slug] ? { ...p, ...UPDATED_EXISTING_SANDALS[p.slug] } : p
+      );
+      const missingNew = NEW_CORK_BATCH_PRODUCTS.filter((p) => !existingSlugs.has(p.slug));
+      products = [...missingNew, ...patched].sort(
+        (a, b) => Number(a.sort_order ?? 999) - Number(b.sort_order ?? 999)
+      );
+    }
+
     const settings = {
       ...rawSettings,
       site_content: mergeSiteContent(rawSettings.site_content),

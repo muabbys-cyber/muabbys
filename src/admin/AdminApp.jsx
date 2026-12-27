@@ -35,6 +35,11 @@ import {
   PlusSquare,
 } from 'lucide-react';
 import { supabase, DEFAULT_SETTINGS, getStoreCategories, sendOrderStatusEmail } from '../lib/supabase';
+import {
+  NEW_CORK_BATCH_FLAG,
+  NEW_CORK_BATCH_PRODUCTS,
+  UPDATED_EXISTING_SANDALS,
+} from '../lib/newCorkBatch';
 import { mergeSiteContent } from '../lib/siteContent';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { openPrintableProforma } from '../lib/proforma';
@@ -287,13 +292,53 @@ export default function AdminApp() {
         setLoadError(`Could not sync all shop records: ${firstErr.message}`);
       }
 
-      if (pRes.data) setProducts(pRes.data);
+      let loadedProducts = pRes.data || [];
+      let loadedSettings = sRes.data || null;
+
+      // One-time authenticated sync of Dec 27 studio cork sandals & denim slides into live Supabase
+      if (
+        pRes.data &&
+        loadedSettings &&
+        !loadedSettings?.site_content?.[NEW_CORK_BATCH_FLAG]
+      ) {
+        try {
+          const existingSlugs = new Set(loadedProducts.map((p) => p.slug));
+          const missing = NEW_CORK_BATCH_PRODUCTS.filter((p) => !existingSlugs.has(p.slug));
+          if (missing.length > 0) {
+            await supabase.from('products').insert(missing);
+          }
+          for (const [slug, patch] of Object.entries(UPDATED_EXISTING_SANDALS)) {
+            if (existingSlugs.has(slug)) {
+              await supabase.from('products').update(patch).eq('slug', slug);
+            }
+          }
+          const nextSiteContent = {
+            ...(loadedSettings.site_content || {}),
+            [NEW_CORK_BATCH_FLAG]: true,
+          };
+          await supabase
+            .from('store_settings')
+            .update({ site_content: nextSiteContent })
+            .eq('id', 1);
+          const refreshed = await supabase
+            .from('products')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false });
+          if (refreshed.data) loadedProducts = refreshed.data;
+          loadedSettings = { ...loadedSettings, site_content: nextSiteContent };
+        } catch {
+          // non-blocking; storefront fallback still displays them until synced
+        }
+      }
+
+      if (pRes.data) setProducts(loadedProducts);
       if (hRes.data) setHeroSlides(hRes.data);
       if (oRes.data) setOrders(oRes.data);
       if (cRes.data) setSavedCustomers(cRes.data);
       if (cpRes.data) setCoupons(cpRes.data);
-      if (sRes.data) {
-        const merged = { ...DEFAULT_SETTINGS, ...sRes.data };
+      if (loadedSettings) {
+        const merged = { ...DEFAULT_SETTINGS, ...loadedSettings };
         setSettings(merged);
         setSiteContent(mergeSiteContent(merged.site_content));
       }
