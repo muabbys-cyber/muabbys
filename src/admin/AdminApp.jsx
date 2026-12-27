@@ -187,6 +187,9 @@ export default function AdminApp() {
   const [prodCatFilter, setProdCatFilter] = useState('All');
   const [prodGenderFilter, setProdGenderFilter] = useState('All');
   const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'retail' | 'wholesale' | 'preorder' | 'corporate'
+  const [selectedOrderIds, setSelectedOrderIds] = useState([]);
+  const [deletingOrderId, setDeletingOrderId] = useState(null);
+  const [bulkDeletingOrders, setBulkDeletingOrders] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoAddPaystackFee, setAutoAddPaystackFee] = useState(true);
   const [baseRetailInput, setBaseRetailInput] = useState('');
@@ -522,14 +525,124 @@ export default function AdminApp() {
     }
   }
 
-  async function handleDeleteCustomer(id) {
-    if (!window.confirm('Remove this saved contact?')) return;
-    const { error } = await supabase.from('customers').delete().eq('id', id);
-    if (error) notify(error.message, 'error');
-    else {
-      await loadAllData();
-      notify('Contact removed.');
+  async function runVerifiedDelete(table, ids, retriedJwt = false) {
+    const cleanIds = Array.from(new Set((ids || []).filter(Boolean)));
+    if (cleanIds.length === 0) return { ok: true, deletedIds: [] };
+    const { data, error } = await supabase
+      .from(table)
+      .delete()
+      .in('id', cleanIds)
+      .select('id');
+    if (error) {
+      const isJwtExpired =
+        /jwt expired/i.test(error.message || '') || error.code === 'PGRST301';
+      if (isJwtExpired && !retriedJwt) {
+        const refreshed = await supabase.auth
+          .refreshSession()
+          .catch(() => ({ data: { session: null }, error: true }));
+        if (!refreshed?.error && refreshed?.data?.session) {
+          return runVerifiedDelete(table, cleanIds, true);
+        }
+      }
+      return { ok: false, error: error.message, deletedIds: [] };
     }
+    const deletedIds = (data || []).map((row) => row.id);
+    if (deletedIds.length === 0) {
+      return {
+        ok: false,
+        error: `Database blocked deleting from ${table}. Please run the Supabase DELETE policy SQL or re-login as admin.`,
+        deletedIds: [],
+      };
+    }
+    return { ok: true, deletedIds };
+  }
+
+  async function handleDeleteCustomer(target, options = { deleteOrders: true }) {
+    const customer =
+      typeof target === 'string'
+        ? { id: target, saved: true, name: 'Contact', orderIds: [] }
+        : target;
+    if (!customer) return { ok: false };
+
+    const deleteOrders = options?.deleteOrders !== false;
+    const savedIds = customer.saved && customer.id ? [customer.id] : [];
+    const linkedOrderIds = deleteOrders ? customer.orderIds || [] : [];
+
+    if (savedIds.length === 0 && linkedOrderIds.length === 0) {
+      notify('Nothing to delete for this customer.', 'error');
+      return { ok: false };
+    }
+
+    if (savedIds.length > 0) {
+      const cRes = await runVerifiedDelete('customers', savedIds);
+      if (!cRes.ok) {
+        notify(`Could not delete customer: ${cRes.error}`, 'error');
+        return { ok: false };
+      }
+      setSavedCustomers((prev) => prev.filter((c) => !cRes.deletedIds.includes(c.id)));
+    }
+
+    let deletedOrdersCount = 0;
+    if (linkedOrderIds.length > 0) {
+      const oRes = await runVerifiedDelete('orders', linkedOrderIds);
+      if (!oRes.ok) {
+        notify(`Could not delete customer orders: ${oRes.error}`, 'error');
+        await loadAllData(true);
+        return { ok: false };
+      }
+      deletedOrdersCount = oRes.deletedIds.length;
+      setOrders((prev) => prev.filter((o) => !oRes.deletedIds.includes(o.id)));
+      setSelectedOrderIds((prev) => prev.filter((id) => !oRes.deletedIds.includes(id)));
+    }
+
+    notify(
+      deletedOrdersCount > 0
+        ? `Deleted ${customer.name} and ${deletedOrdersCount} linked order${deletedOrdersCount === 1 ? '' : 's'}.`
+        : `Deleted saved contact ${customer.name}.`
+    );
+    return { ok: true };
+  }
+
+  async function handleBulkDeleteCustomers(customersList = [], options = { deleteOrders: true }) {
+    const deleteOrders = options?.deleteOrders !== false;
+    const savedIds = customersList.filter((c) => c.saved && c.id).map((c) => c.id);
+    const linkedOrderIds = deleteOrders
+      ? customersList.flatMap((c) => c.orderIds || [])
+      : [];
+
+    if (savedIds.length === 0 && linkedOrderIds.length === 0) return { ok: false };
+
+    let deletedContacts = 0;
+    let deletedOrders = 0;
+
+    if (savedIds.length > 0) {
+      const cRes = await runVerifiedDelete('customers', savedIds);
+      if (!cRes.ok) {
+        notify(`Could not delete selected contacts: ${cRes.error}`, 'error');
+        return { ok: false };
+      }
+      deletedContacts = cRes.deletedIds.length;
+      setSavedCustomers((prev) => prev.filter((c) => !cRes.deletedIds.includes(c.id)));
+    }
+
+    if (linkedOrderIds.length > 0) {
+      const oRes = await runVerifiedDelete('orders', linkedOrderIds);
+      if (!oRes.ok) {
+        notify(`Could not delete linked orders: ${oRes.error}`, 'error');
+        await loadAllData(true);
+        return { ok: false };
+      }
+      deletedOrders = oRes.deletedIds.length;
+      setOrders((prev) => prev.filter((o) => !oRes.deletedIds.includes(o.id)));
+      setSelectedOrderIds((prev) => prev.filter((id) => !oRes.deletedIds.includes(id)));
+    }
+
+    notify(
+      `Deleted ${customersList.length} customer${customersList.length === 1 ? '' : 's'}${
+        deletedOrders > 0 ? ` and ${deletedOrders} linked order${deletedOrders === 1 ? '' : 's'}` : ''
+      }${deletedContacts > 0 && deletedOrders === 0 ? ` (${deletedContacts} saved)` : ''}.`
+    );
+    return { ok: true };
   }
 
   async function handleCreateCoupon(payload) {
@@ -812,12 +925,62 @@ export default function AdminApp() {
     if (!window.confirm(`Delete order ${ord.order_code} (${ord.customer_name})? This cannot be undone.`)) {
       return;
     }
-    const { error } = await supabase.from('orders').delete().eq('id', ord.id);
-    if (error) {
-      notify(`Could not delete order: ${error.message}`, 'error');
+    setDeletingOrderId(ord.id);
+    try {
+      const res = await runVerifiedDelete('orders', [ord.id]);
+      if (!res.ok) {
+        notify(`Could not delete order: ${res.error}`, 'error');
+      } else {
+        setOrders((prev) => prev.filter((o) => o.id !== ord.id));
+        setSelectedOrderIds((prev) => prev.filter((id) => id !== ord.id));
+        if (editingOrderPayment?.id === ord.id) setEditingOrderPayment(null);
+        notify(`Deleted order ${ord.order_code}.`);
+      }
+    } finally {
+      setDeletingOrderId(null);
+    }
+  }
+
+  function toggleSelectOrder(orderId) {
+    setSelectedOrderIds((prev) =>
+      prev.includes(orderId) ? prev.filter((id) => id !== orderId) : [...prev, orderId]
+    );
+  }
+
+  function toggleSelectAllFilteredOrders() {
+    const visibleIds = filteredOrders.map((o) => o.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedOrderIds.includes(id));
+    if (allSelected) {
+      setSelectedOrderIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
     } else {
-      setOrders((prev) => prev.filter((o) => o.id !== ord.id));
-      notify(`Deleted order ${ord.order_code}.`);
+      setSelectedOrderIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  }
+
+  async function handleBulkDeleteOrders() {
+    const visibleSet = new Set(filteredOrders.map((o) => o.id));
+    const targetIds = selectedOrderIds.filter((id) => visibleSet.has(id));
+    if (targetIds.length === 0) return;
+    if (
+      !window.confirm(
+        `Permanently delete ${targetIds.length} selected order${targetIds.length === 1 ? '' : 's'}? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    setBulkDeletingOrders(true);
+    try {
+      const res = await runVerifiedDelete('orders', targetIds);
+      if (!res.ok) {
+        notify(`Bulk delete failed: ${res.error}`, 'error');
+      } else {
+        const deletedSet = new Set(res.deletedIds);
+        setOrders((prev) => prev.filter((o) => !deletedSet.has(o.id)));
+        setSelectedOrderIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+        notify(`Deleted ${res.deletedIds.length} order${res.deletedIds.length === 1 ? '' : 's'}.`);
+      }
+    } finally {
+      setBulkDeletingOrders(false);
     }
   }
 
@@ -2131,6 +2294,38 @@ export default function AdminApp() {
                   ))}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
+                  {filteredOrders.length > 0 && (() => {
+                    const visibleSelectedCount = filteredOrders.filter((o) => selectedOrderIds.includes(o.id)).length;
+                    const allVisibleSelected = visibleSelectedCount === filteredOrders.length;
+                    return (
+                      <>
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-300 bg-slate-50 text-xs font-bold text-[#0B2E52] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={allVisibleSelected}
+                            onChange={toggleSelectAllFilteredOrders}
+                            className="w-3.5 h-3.5 accent-[#EF232A] cursor-pointer"
+                          />
+                          <span>{allVisibleSelected ? 'Clear All' : 'Select All'}</span>
+                        </label>
+                        {visibleSelectedCount > 0 && (
+                          <button
+                            type="button"
+                            disabled={bulkDeletingOrders}
+                            onClick={handleBulkDeleteOrders}
+                            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            {bulkDeletingOrders ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" />
+                            )}
+                            <span>Delete ({visibleSelectedCount})</span>
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
                   <button
                     type="button"
                     onClick={() => setRecordSaleOpen(true)}
@@ -2183,13 +2378,27 @@ export default function AdminApp() {
                     const payBadge = getPaymentBadge(ord.payment_status);
                     const isEditingPay = editingOrderPayment?.id === ord.id;
                     const totalAmt = Number(ord.total_amount || 0);
+                    const isSelected = selectedOrderIds.includes(ord.id);
+                    const isDeleting = deletingOrderId === ord.id;
                     return (
                       <div
                         key={ord.id}
-                        className="bg-white border border-slate-200 border-l-4 border-l-[#2B9FD9] p-4 space-y-3"
+                        className={`bg-white border border-l-4 p-4 space-y-3 transition-colors ${
+                          isSelected
+                            ? 'border-rose-300 border-l-rose-600 bg-rose-50/30'
+                            : 'border-slate-200 border-l-[#2B9FD9]'
+                        }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleSelectOrder(ord.id)}
+                              aria-label={`Select order ${ord.order_code}`}
+                              className="mt-1 w-4 h-4 accent-[#EF232A] cursor-pointer shrink-0"
+                            />
+                            <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="text-sm font-bold text-[#0B2E52]">{ord.order_code}</span>
                               <span
@@ -2231,6 +2440,7 @@ export default function AdminApp() {
                                 </span>
                               )}
                             </div>
+                          </div>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
@@ -2323,11 +2533,17 @@ export default function AdminApp() {
 
                             <button
                               type="button"
+                              disabled={isDeleting}
                               onClick={() => handleDeleteOrder(ord)}
                               title="Delete order"
-                              className="p-1.5 border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer"
+                              className="px-2.5 py-1.5 border border-rose-200 bg-rose-50/60 hover:border-rose-400 hover:bg-rose-600 text-rose-700 hover:text-white disabled:opacity-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              {isDeleting ? (
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                              <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
                             </button>
                           </div>
                         </div>
@@ -2518,6 +2734,7 @@ export default function AdminApp() {
               settings={settings}
               onAddCustomer={handleAddCustomer}
               onDeleteCustomer={handleDeleteCustomer}
+              onBulkDeleteCustomers={handleBulkDeleteCustomers}
             />
           )}
 

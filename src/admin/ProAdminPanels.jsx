@@ -10,6 +10,8 @@ import {
   X,
   BarChart3,
   ShoppingBag,
+  AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { generateOrderCode } from '../lib/supabase';
@@ -251,10 +253,14 @@ export function CustomersCrmPanel({
   settings,
   onAddCustomer,
   onDeleteCustomer,
+  onBulkDeleteCustomers,
 }) {
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null); // { mode: 'single', customer } | { mode: 'bulk', customers }
+  const [deletingBusy, setDeletingBusy] = useState(false);
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -274,6 +280,7 @@ export function CustomersCrmPanel({
     savedCustomers.forEach((c) => {
       const key = normPhone(c.phone) || `saved-${c.id}`;
       map.set(key, {
+        key,
         id: c.id,
         saved: true,
         name: c.name,
@@ -283,14 +290,16 @@ export function CustomersCrmPanel({
         customer_type: c.customer_type || 'retail',
         notes: c.notes || '',
         ordersCount: 0,
+        orderIds: [],
         totalSpent: 0,
         lastOrderAt: null,
       });
     });
 
     orders.forEach((o) => {
-      const key = normPhone(o.customer_phone) || `ord-${o.customer_name}`;
+      const key = normPhone(o.customer_phone) || `ord-${o.customer_name || o.id}`;
       const existing = map.get(key) || {
+        key,
         id: null,
         saved: false,
         name: o.customer_name || 'Shopper',
@@ -304,10 +313,12 @@ export function CustomersCrmPanel({
           : 'retail',
         notes: '',
         ordersCount: 0,
+        orderIds: [],
         totalSpent: 0,
         lastOrderAt: null,
       };
       existing.ordersCount += 1;
+      if (o.id) existing.orderIds.push(o.id);
       if (o.fulfillment_status !== 'cancelled') {
         existing.totalSpent += Number(o.total_amount || 0);
       }
@@ -330,6 +341,51 @@ export function CustomersCrmPanel({
       })
       .sort((a, b) => b.totalSpent - a.totalSpent || b.ordersCount - a.ordersCount);
   }, [savedCustomers, orders, search, filterType]);
+
+  const visibleSelectedCustomers = useMemo(
+    () => directory.filter((c) => selectedKeys.includes(c.key)),
+    [directory, selectedKeys]
+  );
+  const allVisibleSelected =
+    directory.length > 0 && visibleSelectedCustomers.length === directory.length;
+
+  const toggleSelectCustomer = (key) => {
+    setSelectedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    const visibleKeys = directory.map((c) => c.key);
+    if (allVisibleSelected) {
+      setSelectedKeys((prev) => prev.filter((k) => !visibleKeys.includes(k)));
+    } else {
+      setSelectedKeys((prev) => Array.from(new Set([...prev, ...visibleKeys])));
+    }
+  };
+
+  const confirmDeleteAction = async (deleteOrders = true) => {
+    if (!deleteTarget) return;
+    setDeletingBusy(true);
+    try {
+      if (deleteTarget.mode === 'single') {
+        const res = await onDeleteCustomer(deleteTarget.customer, { deleteOrders });
+        if (res?.ok !== false) {
+          setSelectedKeys((prev) => prev.filter((k) => k !== deleteTarget.customer.key));
+          setDeleteTarget(null);
+        }
+      } else if (deleteTarget.mode === 'bulk' && onBulkDeleteCustomers) {
+        const res = await onBulkDeleteCustomers(deleteTarget.customers, { deleteOrders });
+        if (res?.ok !== false) {
+          const removedKeys = new Set(deleteTarget.customers.map((c) => c.key));
+          setSelectedKeys((prev) => prev.filter((k) => !removedKeys.has(k)));
+          setDeleteTarget(null);
+        }
+      }
+    } finally {
+      setDeletingBusy(false);
+    }
+  };
 
   const submitNew = async (e) => {
     e.preventDefault();
@@ -441,7 +497,30 @@ export function CustomersCrmPanel({
             className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300"
           />
         </div>
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {directory.length > 0 && (
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-300 bg-slate-50 text-[11px] font-bold text-[#0B2E52] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={toggleSelectAll}
+                className="w-3.5 h-3.5 accent-[#EF232A] cursor-pointer"
+              />
+              <span>{allVisibleSelected ? 'Clear All' : 'Select All'}</span>
+            </label>
+          )}
+          {visibleSelectedCustomers.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                setDeleteTarget({ mode: 'bulk', customers: visibleSelectedCustomers })
+              }
+              className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete ({visibleSelectedCustomers.length})</span>
+            </button>
+          )}
           {['all', 'wholesale', 'retail', 'corporate'].map((t) => (
             <button
               key={t}
@@ -471,39 +550,53 @@ export function CustomersCrmPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {directory.map((c, idx) => {
             const wa = cleanWhatsAppNumber(c.phone);
+            const isSelected = selectedKeys.includes(c.key);
             return (
-              <div key={c.id || idx} className="bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+              <div
+                key={c.key || c.id || idx}
+                className={`bg-white border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                  isSelected ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200'
+                }`}
+              >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-bold text-[#0B2E52] truncate">{c.name}</span>
-                      <span
-                        className={`text-[9px] font-bold uppercase px-2 py-0.5 ${
-                          c.customer_type === 'wholesale'
-                            ? 'bg-[#FEFCE8] text-[#0B2E52] border border-[#FFD400]'
-                            : c.customer_type === 'corporate'
-                            ? 'bg-[#FEF2F2] text-[#EF232A] border border-rose-200'
-                            : 'bg-[#EEF8FD] text-[#0B2E52] border border-sky-200'
-                        }`}
-                      >
-                        {c.customer_type}
-                      </span>
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelectCustomer(c.key)}
+                      aria-label={`Select customer ${c.name}`}
+                      className="mt-1 w-4 h-4 accent-[#EF232A] cursor-pointer shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-[#0B2E52] truncate">{c.name}</span>
+                        <span
+                          className={`text-[9px] font-bold uppercase px-2 py-0.5 ${
+                            c.customer_type === 'wholesale'
+                              ? 'bg-[#FEFCE8] text-[#0B2E52] border border-[#FFD400]'
+                              : c.customer_type === 'corporate'
+                              ? 'bg-[#FEF2F2] text-[#EF232A] border border-rose-200'
+                              : 'bg-[#EEF8FD] text-[#0B2E52] border border-sky-200'
+                          }`}
+                        >
+                          {c.customer_type}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-600 mt-1">
+                        {c.phone} {c.city ? `· ${c.city}` : ''}
+                      </div>
+                      {c.notes && <div className="text-[11px] text-slate-500 mt-1">{c.notes}</div>}
                     </div>
-                    <div className="text-xs text-slate-600 mt-1">
-                      {c.phone} {c.city ? `· ${c.city}` : ''}
-                    </div>
-                    {c.notes && <div className="text-[11px] text-slate-500 mt-1">{c.notes}</div>}
                   </div>
-                  {c.saved && c.id && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteCustomer(c.id)}
-                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                      aria-label="Remove customer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget({ mode: 'single', customer: c })}
+                    className="px-2 py-1 border border-rose-200 bg-rose-50/70 hover:bg-rose-600 hover:border-rose-600 text-rose-700 hover:text-white text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+                    aria-label={`Delete customer ${c.name}`}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete</span>
+                  </button>
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
@@ -530,6 +623,142 @@ export function CustomersCrmPanel({
           })}
         </div>
       )}
+
+      {/* DELETE CUSTOMER CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {deleteTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => !deletingBusy && setDeleteTarget(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white border border-slate-200 border-t-4 border-t-rose-600 max-w-md w-full p-5 space-y-4 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2 text-rose-700">
+                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  <h3 className="text-sm font-bold uppercase tracking-wider">
+                    {deleteTarget.mode === 'bulk'
+                      ? `Delete ${deleteTarget.customers.length} Selected Customers?`
+                      : `Delete ${deleteTarget.customer.name}?`}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  disabled={deletingBusy}
+                  onClick={() => setDeleteTarget(null)}
+                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {deleteTarget.mode === 'single' ? (
+                <div className="text-xs text-slate-600 space-y-2 leading-relaxed">
+                  <p>
+                    <strong className="text-[#0B2E52]">{deleteTarget.customer.name}</strong>
+                    {deleteTarget.customer.phone ? ` (${deleteTarget.customer.phone})` : ''}
+                  </p>
+                  {deleteTarget.customer.orderIds.length > 0 ? (
+                    <p>
+                      This customer has{' '}
+                      <strong className="text-rose-700">
+                        {deleteTarget.customer.orderIds.length} linked order
+                        {deleteTarget.customer.orderIds.length === 1 ? '' : 's'}
+                      </strong>{' '}
+                      (GHS {deleteTarget.customer.totalSpent.toLocaleString()}). Removing them completely will permanently delete their customer record and linked order(s).
+                    </p>
+                  ) : (
+                    <p>
+                      This will permanently remove this saved contact from your Customers directory. This cannot be undone.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                (() => {
+                  const totalLinked = deleteTarget.customers.reduce(
+                    (sum, c) => sum + (c.orderIds?.length || 0),
+                    0
+                  );
+                  return (
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      This will permanently delete{' '}
+                      <strong className="text-rose-700">
+                        {deleteTarget.customers.length} customer
+                        {deleteTarget.customers.length === 1 ? '' : 's'}
+                      </strong>
+                      {totalLinked > 0 ? (
+                        <>
+                          {' '}
+                          and their{' '}
+                          <strong className="text-rose-700">
+                            {totalLinked} linked order{totalLinked === 1 ? '' : 's'}
+                          </strong>
+                        </>
+                      ) : null}
+                      . This action cannot be undone.
+                    </p>
+                  );
+                })()
+              )}
+
+              <div className="flex flex-col gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={deletingBusy}
+                  onClick={() => confirmDeleteAction(true)}
+                  className="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {deletingBusy ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {deleteTarget.mode === 'bulk'
+                      ? 'Delete Selected Customers & Linked Orders'
+                      : deleteTarget.customer.orderIds.length > 0
+                      ? `Delete Customer & ${deleteTarget.customer.orderIds.length} Order${
+                          deleteTarget.customer.orderIds.length === 1 ? '' : 's'
+                        }`
+                      : 'Delete Customer Permanently'}
+                  </span>
+                </button>
+
+                {deleteTarget.mode === 'single' &&
+                  deleteTarget.customer.saved &&
+                  deleteTarget.customer.id &&
+                  deleteTarget.customer.orderIds.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={deletingBusy}
+                      onClick={() => confirmDeleteAction(false)}
+                      className="w-full py-2 px-4 border border-slate-300 hover:border-[#0B2E52] text-[#0B2E52] text-xs font-bold cursor-pointer"
+                    >
+                      Remove Saved Contact Only (Keep Orders)
+                    </button>
+                  )}
+
+                <button
+                  type="button"
+                  disabled={deletingBusy}
+                  onClick={() => setDeleteTarget(null)}
+                  className="w-full py-2 px-4 border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
