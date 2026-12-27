@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { generateOrderCode } from '../lib/supabase';
+import DeleteConfirmModal from './DeleteConfirmModal';
 
 /**
  * 1-Click Excel-Ready UTF-8 CSV Export for Orders & Sales
@@ -625,140 +626,64 @@ export function CustomersCrmPanel({
       )}
 
       {/* DELETE CUSTOMER CONFIRMATION MODAL */}
-      <AnimatePresence>
-        {deleteTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
-            onClick={() => !deletingBusy && setDeleteTarget(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white border border-slate-200 border-t-4 border-t-rose-600 max-w-md w-full p-5 space-y-4 shadow-2xl"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2 text-rose-700">
-                  <AlertTriangle className="w-5 h-5 shrink-0" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">
-                    {deleteTarget.mode === 'bulk'
-                      ? `Delete ${deleteTarget.customers.length} Selected Customers?`
-                      : `Delete ${deleteTarget.customer.name}?`}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  disabled={deletingBusy}
-                  onClick={() => setDeleteTarget(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {deleteTarget.mode === 'single' ? (
-                <div className="text-xs text-slate-600 space-y-2 leading-relaxed">
-                  <p>
-                    <strong className="text-[#0B2E52]">{deleteTarget.customer.name}</strong>
-                    {deleteTarget.customer.phone ? ` (${deleteTarget.customer.phone})` : ''}
-                  </p>
-                  {deleteTarget.customer.orderIds.length > 0 ? (
-                    <p>
-                      This customer has{' '}
-                      <strong className="text-rose-700">
-                        {deleteTarget.customer.orderIds.length} linked order
-                        {deleteTarget.customer.orderIds.length === 1 ? '' : 's'}
-                      </strong>{' '}
-                      (GHS {deleteTarget.customer.totalSpent.toLocaleString()}). Removing them completely will permanently delete their customer record and linked order(s).
-                    </p>
-                  ) : (
-                    <p>
-                      This will permanently remove this saved contact from your Customers directory. This cannot be undone.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                (() => {
-                  const totalLinked = deleteTarget.customers.reduce(
-                    (sum, c) => sum + (c.orderIds?.length || 0),
-                    0
-                  );
-                  return (
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      This will permanently delete{' '}
-                      <strong className="text-rose-700">
-                        {deleteTarget.customers.length} customer
-                        {deleteTarget.customers.length === 1 ? '' : 's'}
-                      </strong>
-                      {totalLinked > 0 ? (
-                        <>
-                          {' '}
-                          and their{' '}
-                          <strong className="text-rose-700">
-                            {totalLinked} linked order{totalLinked === 1 ? '' : 's'}
-                          </strong>
-                        </>
-                      ) : null}
-                      . This action cannot be undone.
-                    </p>
-                  );
-                })()
-              )}
-
-              <div className="flex flex-col gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={deletingBusy}
-                  onClick={() => confirmDeleteAction(true)}
-                  className="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {deletingBusy ? (
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Trash2 className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {deleteTarget.mode === 'bulk'
-                      ? 'Delete Selected Customers & Linked Orders'
-                      : deleteTarget.customer.orderIds.length > 0
-                      ? `Delete Customer & ${deleteTarget.customer.orderIds.length} Order${
-                          deleteTarget.customer.orderIds.length === 1 ? '' : 's'
-                        }`
-                      : 'Delete Customer Permanently'}
-                  </span>
-                </button>
-
-                {deleteTarget.mode === 'single' &&
-                  deleteTarget.customer.saved &&
-                  deleteTarget.customer.id &&
-                  deleteTarget.customer.orderIds.length > 0 && (
-                    <button
-                      type="button"
-                      disabled={deletingBusy}
-                      onClick={() => confirmDeleteAction(false)}
-                      className="w-full py-2 px-4 border border-slate-300 hover:border-[#0B2E52] text-[#0B2E52] text-xs font-bold cursor-pointer"
-                    >
-                      Remove Saved Contact Only (Keep Orders)
-                    </button>
-                  )}
-
-                <button
-                  type="button"
-                  disabled={deletingBusy}
-                  onClick={() => setDeleteTarget(null)}
-                  className="w-full py-2 px-4 border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        busy={deletingBusy}
+        eyebrow={deleteTarget?.mode === 'bulk' ? 'Bulk Delete Customers' : 'Delete Customer'}
+        title={
+          deleteTarget?.mode === 'bulk'
+            ? `Delete ${deleteTarget.customers.length} selected customer${deleteTarget.customers.length === 1 ? '' : 's'}?`
+            : `Delete ${deleteTarget?.customer?.name || 'customer'}?`
+        }
+        highlight={
+          deleteTarget?.mode === 'single'
+            ? `${deleteTarget.customer.name}${deleteTarget.customer.phone ? ` · ${deleteTarget.customer.phone}` : ''}${
+                deleteTarget.customer.orderIds.length > 0
+                  ? ` · ${deleteTarget.customer.orderIds.length} order${deleteTarget.customer.orderIds.length === 1 ? '' : 's'} (GHS ${deleteTarget.customer.totalSpent.toLocaleString()})`
+                  : ''
+              }`
+            : deleteTarget?.mode === 'bulk'
+            ? (() => {
+                const totalLinked = deleteTarget.customers.reduce(
+                  (sum, c) => sum + (c.orderIds?.length || 0),
+                  0
+                );
+                return `${deleteTarget.customers.length} customer${deleteTarget.customers.length === 1 ? '' : 's'}${
+                  totalLinked > 0
+                    ? ` · ${totalLinked} linked order${totalLinked === 1 ? '' : 's'}`
+                    : ''
+                }`;
+              })()
+            : ''
+        }
+        description={
+          deleteTarget?.mode === 'single'
+            ? deleteTarget.customer.orderIds.length > 0
+              ? 'Removing this customer completely will permanently delete both their customer profile and all linked order(s). This cannot be undone.'
+              : 'This will permanently remove this saved contact from your Customers directory. This cannot be undone.'
+            : 'This will permanently remove every selected customer and their linked orders from your shop database. This cannot be undone.'
+        }
+        confirmLabel={
+          deleteTarget?.mode === 'bulk'
+            ? 'Delete Customers & Linked Orders'
+            : (deleteTarget?.customer?.orderIds?.length || 0) > 0
+            ? `Delete Customer & ${deleteTarget.customer.orderIds.length} Order${
+                deleteTarget.customer.orderIds.length === 1 ? '' : 's'
+              }`
+            : 'Delete Customer Permanently'
+        }
+        secondaryLabel={
+          deleteTarget?.mode === 'single' &&
+          deleteTarget.customer.saved &&
+          deleteTarget.customer.id &&
+          deleteTarget.customer.orderIds.length > 0
+            ? 'Remove Saved Contact Only (Keep Orders)'
+            : ''
+        }
+        onConfirm={() => confirmDeleteAction(true)}
+        onSecondary={() => confirmDeleteAction(false)}
+        onClose={() => !deletingBusy && setDeleteTarget(null)}
+      />
     </div>
   );
 }

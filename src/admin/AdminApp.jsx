@@ -77,6 +77,7 @@ import {
   CouponsManagerPanel,
   RecordManualSaleModal,
 } from './ProAdminPanels';
+import DeleteConfirmModal from './DeleteConfirmModal';
 
 import WhatsAppLogo from '../components/WhatsAppLogo';
 
@@ -190,6 +191,8 @@ export default function AdminApp() {
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
   const [deletingOrderId, setDeletingOrderId] = useState(null);
   const [bulkDeletingOrders, setBulkDeletingOrders] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [autoAddPaystackFee, setAutoAddPaystackFee] = useState(true);
   const [baseRetailInput, setBaseRetailInput] = useState('');
@@ -663,14 +666,38 @@ export default function AdminApp() {
     }
   }
 
-  async function handleDeleteCoupon(id) {
-    if (!window.confirm('Delete this promo code?')) return;
-    const { error } = await supabase.from('coupons').delete().eq('id', id);
-    if (error) notify(error.message, 'error');
-    else {
-      await loadAllData();
-      notify('Promo code deleted.');
+  function openConfirmDialog(config) {
+    setConfirmDialog(config);
+  }
+
+  async function runConfirmDialogAction(fn) {
+    if (!fn) return;
+    setConfirmBusy(true);
+    try {
+      await fn();
+      setConfirmDialog(null);
+    } finally {
+      setConfirmBusy(false);
     }
+  }
+
+  function handleDeleteCoupon(id) {
+    const cp = coupons.find((x) => x.id === id);
+    openConfirmDialog({
+      eyebrow: 'Delete Promo Code',
+      title: 'Remove this promo code?',
+      highlight: cp ? `${cp.code} · ${cp.discount_type === 'percent' ? `${cp.discount_value}% OFF` : `GHS ${cp.discount_value} OFF`}` : 'Promo Code',
+      description: 'Customers will no longer be able to apply this code at checkout. This cannot be undone.',
+      confirmLabel: 'Delete Promo Code',
+      onConfirm: async () => {
+        const { error } = await supabase.from('coupons').delete().eq('id', id);
+        if (error) notify(error.message, 'error');
+        else {
+          await loadAllData();
+          notify('Promo code deleted.');
+        }
+      },
+    });
   }
 
   async function handleRecordManualOrder(payload) {
@@ -764,14 +791,22 @@ export default function AdminApp() {
     }
   }
 
-  async function handleDeleteProduct(prod) {
-    if (!window.confirm(`Remove "${prod.name}" from the storefront?`)) return;
-    const { error } = await supabase.from('products').delete().eq('id', prod.id);
-    if (error) notify(`Delete failed: ${error.message}`, 'error');
-    else {
-      await loadAllData();
-      notify('Item removed from store.');
-    }
+  function handleDeleteProduct(prod) {
+    openConfirmDialog({
+      eyebrow: 'Remove Footwear',
+      title: 'Delete product from store?',
+      highlight: `${prod.name} · ${prod.category || 'Footwear'} · GHS ${Number(prod.retail_price || 0).toLocaleString()}`,
+      description: 'This permanently removes the item from your live catalog and storefront.',
+      confirmLabel: 'Remove Product',
+      onConfirm: async () => {
+        const { error } = await supabase.from('products').delete().eq('id', prod.id);
+        if (error) notify(`Delete failed: ${error.message}`, 'error');
+        else {
+          await loadAllData();
+          notify('Item removed from store.');
+        }
+      },
+    });
   }
 
   async function handleSetProductAvailability(prod, mode) {
@@ -847,18 +882,26 @@ export default function AdminApp() {
     }
   }
 
-  async function handleDeleteSlide(slide) {
+  function handleDeleteSlide(slide) {
     if (heroSlides.length <= 1) {
       notify('Keep at least 1 hero slide active on your homepage.', 'error');
       return;
     }
-    if (!window.confirm(`Delete hero slide "${slide.headline}"?`)) return;
-    const { error } = await supabase.from('hero_slides').delete().eq('id', slide.id);
-    if (error) notify(error.message, 'error');
-    else {
-      await loadAllData();
-      notify('Hero slide deleted.');
-    }
+    openConfirmDialog({
+      eyebrow: 'Delete Hero Banner',
+      title: 'Delete this homepage slide?',
+      highlight: slide.headline || 'Homepage Hero Slide',
+      description: 'This removes the banner slide from your storefront hero carousel permanently.',
+      confirmLabel: 'Delete Hero Slide',
+      onConfirm: async () => {
+        const { error } = await supabase.from('hero_slides').delete().eq('id', slide.id);
+        if (error) notify(error.message, 'error');
+        else {
+          await loadAllData();
+          notify('Hero slide deleted.');
+        }
+      },
+    });
   }
 
   async function handleAddCategory(e) {
@@ -921,24 +964,30 @@ export default function AdminApp() {
     }
   }
 
-  async function handleDeleteOrder(ord) {
-    if (!window.confirm(`Delete order ${ord.order_code} (${ord.customer_name})? This cannot be undone.`)) {
-      return;
-    }
-    setDeletingOrderId(ord.id);
-    try {
-      const res = await runVerifiedDelete('orders', [ord.id]);
-      if (!res.ok) {
-        notify(`Could not delete order: ${res.error}`, 'error');
-      } else {
-        setOrders((prev) => prev.filter((o) => o.id !== ord.id));
-        setSelectedOrderIds((prev) => prev.filter((id) => id !== ord.id));
-        if (editingOrderPayment?.id === ord.id) setEditingOrderPayment(null);
-        notify(`Deleted order ${ord.order_code}.`);
-      }
-    } finally {
-      setDeletingOrderId(null);
-    }
+  function handleDeleteOrder(ord) {
+    openConfirmDialog({
+      eyebrow: 'Delete Order',
+      title: `Delete order ${ord.order_code}?`,
+      highlight: `${ord.order_code} · ${ord.customer_name || 'Shopper'}${Number(ord.total_amount || 0) > 0 ? ` · GHS ${Number(ord.total_amount).toLocaleString()}` : ''}`,
+      description: 'This permanently deletes the order record from your dashboard and sales totals. This cannot be undone.',
+      confirmLabel: `Delete ${ord.order_code}`,
+      onConfirm: async () => {
+        setDeletingOrderId(ord.id);
+        try {
+          const res = await runVerifiedDelete('orders', [ord.id]);
+          if (!res.ok) {
+            notify(`Could not delete order: ${res.error}`, 'error');
+          } else {
+            setOrders((prev) => prev.filter((o) => o.id !== ord.id));
+            setSelectedOrderIds((prev) => prev.filter((id) => id !== ord.id));
+            if (editingOrderPayment?.id === ord.id) setEditingOrderPayment(null);
+            notify(`Deleted order ${ord.order_code}.`);
+          }
+        } finally {
+          setDeletingOrderId(null);
+        }
+      },
+    });
   }
 
   function toggleSelectOrder(orderId) {
@@ -957,31 +1006,37 @@ export default function AdminApp() {
     }
   }
 
-  async function handleBulkDeleteOrders() {
+  function handleBulkDeleteOrders() {
     const visibleSet = new Set(filteredOrders.map((o) => o.id));
     const targetIds = selectedOrderIds.filter((id) => visibleSet.has(id));
     if (targetIds.length === 0) return;
-    if (
-      !window.confirm(
-        `Permanently delete ${targetIds.length} selected order${targetIds.length === 1 ? '' : 's'}? This cannot be undone.`
-      )
-    ) {
-      return;
-    }
-    setBulkDeletingOrders(true);
-    try {
-      const res = await runVerifiedDelete('orders', targetIds);
-      if (!res.ok) {
-        notify(`Bulk delete failed: ${res.error}`, 'error');
-      } else {
-        const deletedSet = new Set(res.deletedIds);
-        setOrders((prev) => prev.filter((o) => !deletedSet.has(o.id)));
-        setSelectedOrderIds((prev) => prev.filter((id) => !deletedSet.has(id)));
-        notify(`Deleted ${res.deletedIds.length} order${res.deletedIds.length === 1 ? '' : 's'}.`);
-      }
-    } finally {
-      setBulkDeletingOrders(false);
-    }
+    const totalValue = filteredOrders
+      .filter((o) => targetIds.includes(o.id))
+      .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+
+    openConfirmDialog({
+      eyebrow: 'Bulk Delete Orders',
+      title: `Delete ${targetIds.length} selected order${targetIds.length === 1 ? '' : 's'}?`,
+      highlight: `${targetIds.length} order${targetIds.length === 1 ? '' : 's'} selected${totalValue > 0 ? ` · Combined total GHS ${totalValue.toLocaleString()}` : ''}`,
+      description: 'Every selected order will be permanently removed from your shop database. This cannot be undone.',
+      confirmLabel: `Delete ${targetIds.length} Order${targetIds.length === 1 ? '' : 's'}`,
+      onConfirm: async () => {
+        setBulkDeletingOrders(true);
+        try {
+          const res = await runVerifiedDelete('orders', targetIds);
+          if (!res.ok) {
+            notify(`Bulk delete failed: ${res.error}`, 'error');
+          } else {
+            const deletedSet = new Set(res.deletedIds);
+            setOrders((prev) => prev.filter((o) => !deletedSet.has(o.id)));
+            setSelectedOrderIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+            notify(`Deleted ${res.deletedIds.length} order${res.deletedIds.length === 1 ? '' : 's'}.`);
+          }
+        } finally {
+          setBulkDeletingOrders(false);
+        }
+      },
+    });
   }
 
   function openOrderPaymentEditor(ord) {
@@ -3757,6 +3812,25 @@ export default function AdminApp() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* CUSTOM ANIMATED DELETE CONFIRMATION MODAL */}
+      <DeleteConfirmModal
+        open={Boolean(confirmDialog)}
+        busy={confirmBusy}
+        eyebrow={confirmDialog?.eyebrow}
+        title={confirmDialog?.title}
+        highlight={confirmDialog?.highlight}
+        description={confirmDialog?.description}
+        confirmLabel={confirmDialog?.confirmLabel}
+        secondaryLabel={confirmDialog?.secondaryLabel}
+        onConfirm={() => runConfirmDialogAction(confirmDialog?.onConfirm)}
+        onSecondary={
+          confirmDialog?.onSecondary
+            ? () => runConfirmDialogAction(confirmDialog.onSecondary)
+            : undefined
+        }
+        onClose={() => !confirmBusy && setConfirmDialog(null)}
+      />
     </div>
   );
 }
