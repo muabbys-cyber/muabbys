@@ -27,6 +27,12 @@
       ]
     },
     {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "has": [
         { "type": "host", "value": "muabbys.vercel.app" }
@@ -50,7 +56,7 @@
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/admin/(.*)", "destination": "/admin.html" },
     {
-      "source": "/((?!assets/|brand/|products/|icons/|.*\\.(?:js|mjs|css|svg|png|jpg|jpeg|webp|ico|mp4|webm|json|webmanifest|xml|txt)$).*)",
+      "source": "/((?!api/|assets/|brand/|products/|icons/|.*\\.(?:js|mjs|css|svg|png|jpg|jpeg|webp|ico|mp4|webm|json|webmanifest|xml|txt)$).*)",
       "destination": "/index.html"
     }
   ]
