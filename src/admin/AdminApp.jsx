@@ -33,6 +33,11 @@ import {
   Wallet,
   Share,
   PlusSquare,
+  Eye,
+  Phone,
+  MapPin,
+  Copy,
+  Package,
 } from 'lucide-react';
 import { supabase, DEFAULT_SETTINGS, getStoreCategories, sendOrderStatusEmail } from '../lib/supabase';
 import {
@@ -188,6 +193,7 @@ export default function AdminApp() {
   const [prodCatFilter, setProdCatFilter] = useState('All');
   const [prodGenderFilter, setProdGenderFilter] = useState('All');
   const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'retail' | 'wholesale' | 'preorder' | 'corporate'
+  const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
   const [deletingOrderId, setDeletingOrderId] = useState(null);
   const [bulkDeletingOrders, setBulkDeletingOrders] = useState(false);
@@ -957,6 +963,7 @@ export default function AdminApp() {
     else {
       const targetOrder = orders.find((o) => o.id === orderId);
       setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, fulfillment_status } : o)));
+      setSelectedOrder((prev) => (prev && prev.id === orderId ? { ...prev, fulfillment_status } : prev));
       if (targetOrder) {
         sendOrderStatusEmail({ ...targetOrder, fulfillment_status });
       }
@@ -980,6 +987,7 @@ export default function AdminApp() {
           } else {
             setOrders((prev) => prev.filter((o) => o.id !== ord.id));
             setSelectedOrderIds((prev) => prev.filter((id) => id !== ord.id));
+            setSelectedOrder((prev) => (prev && prev.id === ord.id ? null : prev));
             if (editingOrderPayment?.id === ord.id) setEditingOrderPayment(null);
             notify(`Deleted order ${ord.order_code}.`);
           }
@@ -1099,6 +1107,9 @@ export default function AdminApp() {
       setOrders((prev) =>
         prev.map((o) => (o.id === ord.id ? { ...o, payment_status: 'paid' } : o))
       );
+      setSelectedOrder((prev) =>
+        prev && prev.id === ord.id ? { ...prev, payment_status: 'paid' } : prev
+      );
       notify(`${ord.order_code} marked as Paid in Full.`);
     }
   }
@@ -1170,6 +1181,19 @@ export default function AdminApp() {
       return catOk && genderOk && qOk;
     });
   }, [products, prodSearch, prodCatFilter, prodGenderFilter]);
+
+  const resolveOrderItemImage = (item) => {
+    if (!item) return '';
+    if (item.image_url) return item.image_url;
+    if (item.image) return item.image;
+    const match = products.find(
+      (p) =>
+        (item.id && p.id === item.id) ||
+        (item.slug && p.slug === item.slug) ||
+        (item.name && p.name?.toLowerCase() === String(item.name).toLowerCase())
+    );
+    return match?.image_url || '';
+  };
 
   const corporateOrders = useMemo(
     () => orders.filter((o) => String(o.order_code || '').startsWith('CORP-')),
@@ -2455,7 +2479,13 @@ export default function AdminApp() {
                             />
                             <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-bold text-[#0B2E52]">{ord.order_code}</span>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedOrder(ord)}
+                                className="text-sm font-bold text-[#0B2E52] hover:text-[#2B9FD9] underline decoration-dotted underline-offset-2 cursor-pointer"
+                              >
+                                {ord.order_code}
+                              </button>
                               <span
                                 className={`text-[10px] font-bold uppercase px-2 py-0.5 ${
                                   isCorp
@@ -2499,6 +2529,15 @@ export default function AdminApp() {
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedOrder(ord)}
+                              className="px-2.5 py-1.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-[#FFD400]" />
+                              <span>View Details</span>
+                            </button>
+
                             <select
                               value={ord.fulfillment_status || 'new'}
                               onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
@@ -2571,19 +2610,28 @@ export default function AdminApp() {
                             </button>
 
                             {custWa && (
-                              <a
-                                href={`https://wa.me/${custWa}?text=${encodeURIComponent(
-                                  `Hello ${ord.customer_name}, update from ${settings.store_name} regarding ${ord.order_code}${
-                                    totalAmt > 0 ? ` (GHS ${totalAmt.toLocaleString()})` : ''
-                                  }: `
-                                )}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
-                              >
-                                <WhatsAppLogo className="w-3.5 h-3.5" />
-                                <span>WhatsApp</span>
-                              </a>
+                              <>
+                                <a
+                                  href={`tel:+${custWa}`}
+                                  className="px-2.5 py-1.5 border border-[#0B2E52] text-[#0B2E52] hover:bg-[#EEF8FD] text-xs font-bold inline-flex items-center gap-1"
+                                >
+                                  <Phone className="w-3.5 h-3.5 text-[#2B9FD9]" />
+                                  <span>Call</span>
+                                </a>
+                                <a
+                                  href={`https://wa.me/${custWa}?text=${encodeURIComponent(
+                                    `Hello ${ord.customer_name}, update from ${settings.store_name} regarding ${ord.order_code}${
+                                      totalAmt > 0 ? ` (GHS ${totalAmt.toLocaleString()})` : ''
+                                    }: `
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                                >
+                                  <WhatsAppLogo className="w-3.5 h-3.5" />
+                                  <span>WhatsApp</span>
+                                </a>
+                              </>
                             )}
 
                             <button
@@ -2746,25 +2794,41 @@ export default function AdminApp() {
 
                         {/* Items List */}
                         {Array.isArray(ord.items) && ord.items.length > 0 && (
-                          <div className="bg-[#F7FAFC] border border-slate-200 p-2.5 space-y-1.5 text-xs">
-                            {ord.items.map((it, i) => (
-                              <div key={i} className="flex items-center justify-between gap-2">
-                                <span className="text-slate-700">
-                                  <strong>{it.qty}×</strong> {it.name}{' '}
-                                  {it.is_preorder && (
-                                    <span className="inline-block ml-1 px-1.5 py-0.5 bg-[#FFD400] text-[#0B2E52] text-[9px] font-extrabold uppercase">
-                                      Pre-Order
+                          <div className="bg-[#F7FAFC] border border-slate-200 p-2.5 space-y-2 text-xs">
+                            {ord.items.map((it, i) => {
+                              const thumb = resolveOrderItemImage(it);
+                              return (
+                                <div key={i} className="flex items-center justify-between gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    {thumb ? (
+                                      <img
+                                        src={thumb}
+                                        alt={it.name || 'Item'}
+                                        className="w-10 h-10 object-cover bg-white border border-slate-200 shrink-0"
+                                      />
+                                    ) : (
+                                      <div className="w-10 h-10 bg-white border border-slate-200 flex items-center justify-center shrink-0 text-slate-300">
+                                        <Package className="w-4 h-4" />
+                                      </div>
+                                    )}
+                                    <span className="text-slate-700 truncate">
+                                      <strong>{it.qty}×</strong> {it.name}{' '}
+                                      {it.is_preorder && (
+                                        <span className="inline-block ml-1 px-1.5 py-0.5 bg-[#FFD400] text-[#0B2E52] text-[9px] font-extrabold uppercase">
+                                          Pre-Order
+                                        </span>
+                                      )}{' '}
+                                      <span className="text-slate-500">
+                                        ({it.sizeBreakdown || `EU ${it.size}`})
+                                      </span>
                                     </span>
-                                  )}{' '}
-                                  <span className="text-slate-500">
-                                    ({it.sizeBreakdown || `EU ${it.size}`})
+                                  </div>
+                                  <span className="font-bold text-[#0B2E52] shrink-0">
+                                    {Number(it.line_total) > 0 ? `GHS ${Number(it.line_total).toLocaleString()}` : 'Quote'}
                                   </span>
-                                </span>
-                                <span className="font-bold text-[#0B2E52] shrink-0">
-                                  {Number(it.line_total) > 0 ? `GHS ${Number(it.line_total).toLocaleString()}` : 'Quote'}
-                                </span>
-                              </div>
-                            ))}
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
 
@@ -2786,10 +2850,12 @@ export default function AdminApp() {
             <CustomersCrmPanel
               savedCustomers={savedCustomers}
               orders={orders}
+              products={products}
               settings={settings}
               onAddCustomer={handleAddCustomer}
               onDeleteCustomer={handleDeleteCustomer}
               onBulkDeleteCustomers={handleBulkDeleteCustomers}
+              onOpenOrder={(ord) => setSelectedOrder(ord)}
             />
           )}
 
@@ -3811,6 +3877,336 @@ export default function AdminApp() {
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
+
+      {/* ORDER DETAILS MODAL (WITH PRODUCT IMAGES, DELIVERY LOCATION, CALL & WHATSAPP) */}
+      <AnimatePresence>
+        {selectedOrder && (() => {
+          const ord = selectedOrder;
+          const isCorp = String(ord.order_code || '').startsWith('CORP-');
+          const custWa = cleanWhatsAppNumber(ord.customer_phone);
+          const payBadge = getPaymentBadge(ord.payment_status);
+          const totalAmt = Number(ord.total_amount || 0);
+          const ordItems = Array.isArray(ord.items) ? ord.items : [];
+          const displayEmail =
+            ord.customer_email && !String(ord.customer_email).toLowerCase().startsWith('order.')
+              ? ord.customer_email
+              : '';
+
+          const copyDispatchSlip = () => {
+            const lines = [
+              `${(settings?.store_name || "MUABBY'S COLLECTION").toUpperCase()} · DISPATCH SLIP`,
+              `Order: ${ord.order_code} (${payBadge.label})`,
+              `Customer: ${ord.customer_name || 'Shopper'}`,
+              ord.customer_phone ? `Phone: ${ord.customer_phone}` : null,
+              `Delivery Location: ${[ord.delivery_address, ord.delivery_city].filter(Boolean).join(', ') || 'Not specified'}`,
+              ord.notes ? `Notes: ${ord.notes}` : null,
+              '',
+              ...ordItems.map(
+                (it) =>
+                  `- ${it.qty || 1}x ${it.name} (${it.sizeBreakdown || `EU ${it.size || '-'}`})${
+                    Number(it.line_total || 0) > 0 ? ` — GHS ${Number(it.line_total).toLocaleString()}` : ''
+                  }`
+              ),
+              '',
+              `Total: ${totalAmt > 0 ? `GHS ${totalAmt.toLocaleString()}` : 'Quote Pending'}`,
+            ].filter((x) => x !== null);
+            navigator.clipboard?.writeText(lines.join('\n'));
+            notify(`Copied dispatch slip for ${ord.order_code}!`);
+          };
+
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedOrder(null)}
+              className="fixed inset-0 z-[110] bg-[#06182B]/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 18, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl bg-white border border-slate-200 border-t-4 border-t-[#0B2E52] shadow-2xl max-h-[92vh] overflow-y-auto"
+              >
+                {/* Header */}
+                <div className="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#0B2E52]">
+                        {ord.order_code}
+                      </h3>
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2 py-0.5 ${
+                          isCorp
+                            ? 'bg-[#FEF2F2] text-[#EF232A] border border-rose-200'
+                            : ord.order_type === 'wholesale'
+                            ? 'bg-[#FEFCE8] text-[#0B2E52] border border-[#FFD400]'
+                            : 'bg-[#EEF8FD] text-[#0B2E52] border border-sky-200'
+                        }`}
+                      >
+                        {isCorp ? 'Corporate Quote' : ord.order_type || 'retail'}
+                      </span>
+                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border ${payBadge.badge}`}>
+                        {payBadge.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Placed {new Date(ord.created_at).toLocaleString('en-GH')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(null)}
+                    className="p-2 text-slate-400 hover:text-[#0B2E52] hover:bg-slate-100 cursor-pointer"
+                    aria-label="Close order details"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-4 sm:p-5 space-y-4">
+                  {/* Status Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F7FAFC] border border-slate-200 p-3">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B2E52]">
+                      Fulfillment Status
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={ord.fulfillment_status || 'new'}
+                        onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
+                        className="px-3 py-1.5 text-xs font-bold border border-slate-300 bg-white text-[#0B2E52]"
+                      >
+                        {ORDER_STATUSES.map((s) => (
+                          <option key={s.value} value={s.value}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
+                      {ord.payment_status !== 'paid' && totalAmt > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleQuickMarkPaid(ord)}
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Mark Paid</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Customer & Delivery Location */}
+                  <div className="bg-[#F4F9FD] border border-sky-200 border-l-4 border-l-[#2B9FD9] p-4 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#2B9FD9]">
+                          Customer &amp; Delivery Location
+                        </p>
+                        <p className="text-base font-extrabold text-[#0B2E52] mt-0.5">
+                          {ord.customer_name || 'Shopper'}
+                        </p>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          {ord.customer_phone || 'No phone number'}
+                          {displayEmail ? ` · ${displayEmail}` : ' · No email provided'}
+                        </p>
+                      </div>
+                      {custWa && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <a
+                            href={`tel:+${custWa}`}
+                            className="px-3 py-1.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                          >
+                            <Phone className="w-3.5 h-3.5 text-[#FFD400]" />
+                            <span>Call Customer</span>
+                          </a>
+                          <a
+                            href={`https://wa.me/${custWa}?text=${encodeURIComponent(
+                              `Hello ${ord.customer_name}, update from ${settings.store_name} regarding order ${ord.order_code}${
+                                totalAmt > 0 ? ` (GHS ${totalAmt.toLocaleString()})` : ''
+                              }: `
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                          >
+                            <WhatsAppLogo className="w-3.5 h-3.5" />
+                            <span>WhatsApp</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-2.5 border-t border-sky-200/70 space-y-1 text-xs">
+                      <p className="flex items-start gap-1.5 text-[#0B2E52]">
+                        <MapPin className="w-4 h-4 text-[#EF232A] shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Deliver To:</strong>{' '}
+                          {[ord.delivery_address, ord.delivery_city].filter(Boolean).join(', ') ||
+                            'Not provided — confirm on WhatsApp'}
+                        </span>
+                      </p>
+                      {ord.notes && (
+                        <p className="text-slate-700 pl-5">
+                          <strong>Order Note:</strong> {ord.notes}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Ordered Items With Product Photos */}
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B2E52]">
+                      Ordered Items ({ordItems.length})
+                    </div>
+                    {ordItems.length === 0 ? (
+                      <p className="text-xs text-slate-500">No itemized products attached to this order.</p>
+                    ) : (
+                      <div className="border border-slate-200 divide-y divide-slate-200">
+                        {ordItems.map((it, idx) => {
+                          const thumb = resolveOrderItemImage(it);
+                          return (
+                            <div key={idx} className="p-3 flex items-center justify-between gap-3 bg-white">
+                              <div className="flex items-center gap-3 min-w-0">
+                                {thumb ? (
+                                  <img
+                                    src={thumb}
+                                    alt={it.name || 'Product'}
+                                    className="w-14 h-14 object-cover bg-[#F7FAFC] border border-slate-200 shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-14 h-14 bg-[#F7FAFC] border border-slate-200 flex items-center justify-center shrink-0 text-slate-300">
+                                    <Package className="w-5 h-5" />
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-xs sm:text-sm font-bold text-[#0B2E52] leading-snug">
+                                    {it.qty || 1}× {it.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-600 mt-0.5">
+                                    {it.sizeBreakdown || (it.size ? `Size EU ${it.size}` : 'Standard')}
+                                    {it.mode ? ` · ${String(it.mode).toUpperCase()}` : ''}
+                                  </p>
+                                  {Number(it.unit_price || 0) > 0 && (
+                                    <p className="text-[10.5px] text-slate-500 mt-0.5">
+                                      GHS {Number(it.unit_price).toLocaleString()} each
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <p className="text-sm font-extrabold text-[#0B2E52]">
+                                  {Number(it.line_total || 0) > 0
+                                    ? `GHS ${Number(it.line_total).toLocaleString()}`
+                                    : 'Quote'}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Payment & Totals */}
+                  <div className="bg-[#F7FAFC] border border-slate-200 p-3.5 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-600">Payment Method</span>
+                      <span className="font-bold text-[#0B2E52] uppercase">
+                        {ord.payment_method || 'WhatsApp / On Delivery'}
+                      </span>
+                    </div>
+                    {ord.payment_reference && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-600">Payment / Waybill Ref</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(ord.payment_reference);
+                            notify('Copied reference!');
+                          }}
+                          className="font-mono text-[11px] font-bold text-[#0B2E52] inline-flex items-center gap-1 underline cursor-pointer"
+                        >
+                          {ord.payment_reference}
+                          <Copy className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+                    {Number(ord.discount_amount || 0) > 0 && (
+                      <div className="flex items-center justify-between text-emerald-700 font-semibold">
+                        <span>Promo Discount {ord.coupon_code ? `(${ord.coupon_code})` : ''}</span>
+                        <span>-GHS {Number(ord.discount_amount).toLocaleString()}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-extrabold text-[#0B2E52]">
+                      <span>Order Total</span>
+                      <span>{totalAmt > 0 ? `GHS ${totalAmt.toLocaleString()}` : 'Quote Pending'}</span>
+                    </div>
+                  </div>
+
+                  {/* Footer Actions */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={copyDispatchSlip}
+                        className="px-3.5 py-2 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5 text-[#FFD400]" />
+                        <span>Copy Dispatch Slip</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openPrintableProforma({
+                            settings,
+                            docType: isCorp ? 'PROFORMA INVOICE' : 'OFFICIAL RECEIPT',
+                            docNumber: ord.order_code,
+                            date: new Date(ord.created_at).toLocaleDateString('en-GH', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                            }),
+                            customerName: ord.customer_name,
+                            customerPhone: ord.customer_phone,
+                            customerAddress: `${ord.delivery_address || ''}${
+                              ord.delivery_city ? `, ${ord.delivery_city}` : ''
+                            }`,
+                            items: ordItems,
+                            subtotal: Number(ord.subtotal || totalAmt),
+                            discountAmount: Number(ord.discount_amount || 0),
+                            couponCode: ord.coupon_code || '',
+                            deliveryFee: Number(ord.delivery_fee || 0),
+                            totalAmount: totalAmt,
+                            paymentTerms:
+                              ord.payment_status === 'paid'
+                                ? `PAID IN FULL${ord.payment_reference ? ` · Ref: ${ord.payment_reference}` : ''}. Thank you for your business.`
+                                : 'Payment via Paystack (MTN MoMo / Telecel Cash / Card) or Bank Transfer on confirmation.',
+                            notes: ord.notes || '',
+                          })
+                        }
+                        className="px-3.5 py-2 border border-slate-300 hover:border-[#0B2E52] text-[#0B2E52] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-[#2B9FD9]" />
+                        <span>Print Invoice</span>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteOrder(ord)}
+                      className="px-3.5 py-2 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete Order</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
 
       {/* CUSTOM ANIMATED DELETE CONFIRMATION MODAL */}

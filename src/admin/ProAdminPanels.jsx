@@ -12,6 +12,11 @@ import {
   ShoppingBag,
   AlertTriangle,
   RefreshCw,
+  Phone,
+  Eye,
+  MapPin,
+  Package,
+  Calendar,
 } from 'lucide-react';
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { generateOrderCode } from '../lib/supabase';
@@ -251,15 +256,18 @@ export function OverviewAnalyticsCharts({ orders = [], products = [] }) {
 export function CustomersCrmPanel({
   savedCustomers = [],
   orders = [],
+  products = [],
   settings,
   onAddCustomer,
   onDeleteCustomer,
   onBulkDeleteCustomers,
+  onOpenOrder,
 }) {
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null); // { mode: 'single', customer } | { mode: 'bulk', customers }
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [form, setForm] = useState({
@@ -288,10 +296,12 @@ export function CustomersCrmPanel({
         phone: c.phone,
         email: c.email || '',
         city: c.city || '',
+        address: '',
         customer_type: c.customer_type || 'retail',
         notes: c.notes || '',
         ordersCount: 0,
         orderIds: [],
+        orderHistory: [],
         totalSpent: 0,
         lastOrderAt: null,
       });
@@ -307,6 +317,7 @@ export function CustomersCrmPanel({
         phone: o.customer_phone || '',
         email: o.customer_email || '',
         city: o.delivery_city || '',
+        address: o.delivery_address || '',
         customer_type: String(o.order_code || '').startsWith('CORP-')
           ? 'corporate'
           : o.order_type === 'wholesale' || o.order_type === 'mixed'
@@ -315,11 +326,16 @@ export function CustomersCrmPanel({
         notes: '',
         ordersCount: 0,
         orderIds: [],
+        orderHistory: [],
         totalSpent: 0,
         lastOrderAt: null,
       };
       existing.ordersCount += 1;
       if (o.id) existing.orderIds.push(o.id);
+      existing.orderHistory.push(o);
+      if (!existing.address && o.delivery_address) existing.address = o.delivery_address;
+      if (!existing.city && o.delivery_city) existing.city = o.delivery_city;
+      if (!existing.email && o.customer_email) existing.email = o.customer_email;
       if (o.fulfillment_status !== 'cancelled') {
         existing.totalSpent += Number(o.total_amount || 0);
       }
@@ -570,7 +586,13 @@ export function CustomersCrmPanel({
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-[#0B2E52] truncate">{c.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCustomer(c)}
+                          className="text-sm font-bold text-[#0B2E52] hover:text-[#2B9FD9] underline decoration-dotted underline-offset-2 truncate cursor-pointer text-left"
+                        >
+                          {c.name}
+                        </button>
                         <span
                           className={`text-[9px] font-bold uppercase px-2 py-0.5 ${
                             c.customer_type === 'wholesale'
@@ -600,30 +622,282 @@ export function CustomersCrmPanel({
                   </button>
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="text-slate-600">
                     <strong className="text-[#0B2E52]">{c.ordersCount}</strong> orders ·{' '}
                     <strong className="text-[#0B2E52]">GHS {c.totalSpent.toLocaleString()}</strong>
                   </div>
-                  {wa && (
-                    <a
-                      href={`https://wa.me/${wa}?text=${encodeURIComponent(
-                        `Hello ${c.name}, warm greetings from ${settings?.store_name || "Muabby's Collection"}! We have fresh handcrafted footwear arrivals ready for you.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCustomer(c)}
+                      className="px-2.5 py-1.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>Follow Up</span>
-                    </a>
-                  )}
+                      <Eye className="w-3.5 h-3.5 text-[#FFD400]" />
+                      <span>Details</span>
+                    </button>
+                    {wa && (
+                      <>
+                        <a
+                          href={`tel:+${wa}`}
+                          className="px-2.5 py-1.5 border border-[#0B2E52] text-[#0B2E52] hover:bg-[#EEF8FD] text-[11px] font-bold inline-flex items-center gap-1"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-[#2B9FD9]" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/${wa}?text=${encodeURIComponent(
+                            `Hello ${c.name}, warm greetings from ${settings?.store_name || "Muabby's Collection"}! We have fresh handcrafted footwear arrivals ready for you.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>Chat</span>
+                        </a>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      {/* CUSTOMER DETAILS MODAL */}
+      <AnimatePresence>
+        {selectedCustomer && (() => {
+          const c = selectedCustomer;
+          const wa = cleanWhatsAppNumber(c.phone);
+          const displayEmail =
+            c.email && !String(c.email).toLowerCase().startsWith('order.') ? c.email : '';
+          const resolveThumb = (item) => {
+            if (!item) return '';
+            if (item.image_url) return item.image_url;
+            if (item.image) return item.image;
+            const m = products.find(
+              (p) =>
+                (item.id && p.id === item.id) ||
+                (item.slug && p.slug === item.slug) ||
+                (item.name && p.name?.toLowerCase() === String(item.name).toLowerCase())
+            );
+            return m?.image_url || '';
+          };
+
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedCustomer(null)}
+              className="fixed inset-0 z-[110] bg-[#06182B]/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 18, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl bg-white border border-slate-200 border-t-4 border-t-[#FFD400] shadow-2xl max-h-[92vh] overflow-y-auto"
+              >
+                <div className="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#0B2E52]">{c.name}</h3>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#EEF8FD] text-[#0B2E52] border border-sky-200">
+                        {c.customer_type}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {c.phone || 'No phone'}
+                      {displayEmail ? ` · ${displayEmail}` : ' · No email provided'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCustomer(null)}
+                    className="p-2 text-slate-400 hover:text-[#0B2E52] hover:bg-slate-100 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-4 sm:p-5 space-y-4">
+                  {/* Quick Contact Bar */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {wa && (
+                      <>
+                        <a
+                          href={`tel:+${wa}`}
+                          className="flex-1 sm:flex-none px-4 py-2.5 bg-[#0B2E52] hover:bg-[#071E36] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Phone className="w-4 h-4 text-[#FFD400]" />
+                          <span>Call Customer</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/${wa}?text=${encodeURIComponent(
+                            `Hello ${c.name}, warm greetings from ${settings?.store_name || "Muabby's Collection"}!`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>WhatsApp Chat</span>
+                        </a>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomer(null);
+                        setDeleteTarget({ mode: 'single', customer: c });
+                      }}
+                      className="px-3.5 py-2.5 border border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+
+                  {/* Stats & Location */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="bg-[#F7FAFC] border border-slate-200 p-3">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Orders</div>
+                      <div className="text-lg font-extrabold text-[#0B2E52] mt-0.5">{c.ordersCount}</div>
+                    </div>
+                    <div className="bg-[#F7FAFC] border border-slate-200 p-3">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Total Spent</div>
+                      <div className="text-lg font-extrabold text-[#0B2E52] mt-0.5">
+                        GHS {c.totalSpent.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="bg-[#F7FAFC] border border-slate-200 p-3">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Last Order</div>
+                      <div className="text-xs font-bold text-[#0B2E52] mt-1.5">
+                        {c.lastOrderAt
+                          ? new Date(c.lastOrderAt).toLocaleDateString('en-GH', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })
+                          : '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {(c.address || c.city || c.notes) && (
+                    <div className="bg-[#F4F9FD] border border-sky-200 p-3.5 space-y-1.5 text-xs">
+                      {(c.address || c.city) && (
+                        <p className="flex items-start gap-1.5 text-[#0B2E52]">
+                          <MapPin className="w-4 h-4 text-[#EF232A] shrink-0 mt-0.5" />
+                          <span>
+                            <strong>Location:</strong> {[c.address, c.city].filter(Boolean).join(', ')}
+                          </span>
+                        </p>
+                      )}
+                      {c.notes && (
+                        <p className="text-slate-600 pl-5">
+                          <strong>Notes:</strong> {c.notes}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Customer Order History */}
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B2E52] flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#2B9FD9]" />
+                      <span>Order History ({c.orderHistory?.length || 0})</span>
+                    </div>
+                    {!c.orderHistory || c.orderHistory.length === 0 ? (
+                      <div className="border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
+                        No orders recorded for this contact yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {c.orderHistory.map((ord) => (
+                          <div
+                            key={ord.id || ord.order_code}
+                            className="border border-slate-200 bg-white p-3 space-y-2"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-extrabold text-[#0B2E52]">
+                                  {ord.order_code}
+                                </span>
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-slate-100 text-slate-700">
+                                  {ord.fulfillment_status || 'new'}
+                                </span>
+                                <span className="text-[11px] text-slate-500">
+                                  {new Date(ord.created_at).toLocaleDateString('en-GH')}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-extrabold text-[#0B2E52]">
+                                  GHS {Number(ord.total_amount || 0).toLocaleString()}
+                                </span>
+                                {onOpenOrder && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedCustomer(null);
+                                      onOpenOrder(ord);
+                                    }}
+                                    className="px-2 py-1 bg-[#0B2E52] text-white text-[10px] font-bold uppercase cursor-pointer"
+                                  >
+                                    View Order
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            {(ord.delivery_address || ord.delivery_city) && (
+                              <div className="text-[11px] text-slate-600 flex items-center gap-1">
+                                <MapPin className="w-3 h-3 text-[#2B9FD9] shrink-0" />
+                                <span>{[ord.delivery_address, ord.delivery_city].filter(Boolean).join(', ')}</span>
+                              </div>
+                            )}
+                            {Array.isArray(ord.items) && ord.items.length > 0 && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {ord.items.map((it, idx) => {
+                                  const thumb = resolveThumb(it);
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className="inline-flex items-center gap-2 bg-[#F7FAFC] border border-slate-200 pr-2.5 text-[11px]"
+                                    >
+                                      {thumb ? (
+                                        <img
+                                          src={thumb}
+                                          alt={it.name || 'Item'}
+                                          className="w-8 h-8 object-cover bg-white shrink-0"
+                                        />
+                                      ) : (
+                                        <div className="w-8 h-8 bg-white flex items-center justify-center text-slate-300">
+                                          <Package className="w-3.5 h-3.5" />
+                                        </div>
+                                      )}
+                                      <span className="font-semibold text-slate-700">
+                                        {it.qty || 1}× {it.name}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* DELETE CUSTOMER CONFIRMATION MODAL */}
       <DeleteConfirmModal
