@@ -3,6 +3,7 @@ import { ShieldCheck, Truck, Package, Phone, MapPin, Mail, Lock, Smartphone, Rul
 import { cleanWhatsAppNumber } from '../lib/whatsapp';
 import { getStoreCategories } from '../lib/supabase';
 import WhatsAppLogo from './WhatsAppLogo';
+import BuiltByRbtechs from './BuiltByRbtechs';
 
 export default function Footer({
   settings,
@@ -371,11 +372,15 @@ export default function Footer({
               </button>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
             <span className="px-2.5 py-1 rounded bg-[#FFCC00] text-slate-950 shadow-2xs">MTN MoMo</span>
             <span className="px-2.5 py-1 rounded bg-[#E60000] text-white shadow-2xs">Telecel Cash</span>
             <span className="px-2.5 py-1 rounded bg-[#0055A5] text-white shadow-2xs">AT Money</span>
             <span className="px-2.5 py-1 rounded bg-slate-900 text-white shadow-2xs">Visa / Mastercard</span>
+            <BuiltByRbtechs
+              siteName={settings?.store_name || "Muabby's Collection"}
+              siteDomain="muabbys.com"
+            />
           </div>
         </div>
       </div>
