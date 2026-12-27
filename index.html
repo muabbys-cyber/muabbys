@@ -61,6 +61,21 @@
     />
     <script src="https://js.paystack.co/v2/inline.js" defer></script>
 
+    <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1126172423786241');
+      fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
+
     <!-- Structured Data (Schema.org SEO + Brand Entity + GEO Graph for Google & AI Search Engines) -->
     <script type="application/ld+json">
       {
@@ -231,6 +246,15 @@
     </script>
   </head>
   <body class="bg-white text-slate-900 antialiased">
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display:none"
+        src="https://www.facebook.com/tr?id=1126172423786241&ev=PageView&noscript=1"
+        alt=""
+      />
+    </noscript>
     <div id="root"></div>
     <noscript>
       <div style="max-width:860px;margin:40px auto;padding:24px;font-family:sans-serif;line-height:1.6;">

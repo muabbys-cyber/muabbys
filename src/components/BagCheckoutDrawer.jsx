@@ -29,6 +29,10 @@ import { launchPaystackCheckout } from '../lib/paystack';
 import { getGhanaDeliveryRegions } from '../lib/deliveryRegions';
 import { openPrintableProforma } from '../lib/proforma';
 import { friendlyErrorMessage, reportDevError } from '../lib/errorMonitor';
+import {
+  trackPixelInitiateCheckout,
+  trackPixelOrderCompleted,
+} from '../lib/metaPixel';
 import PaymentProcessingOverlay from './PaymentProcessingOverlay';
 import WhatsAppLogo from './WhatsAppLogo';
 
@@ -117,6 +121,12 @@ export default function BagCheckoutDrawer({
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [promoMsg, setPromoMsg] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
+
+  useEffect(() => {
+    if (completedOrder) {
+      trackPixelOrderCompleted(completedOrder);
+    }
+  }, [completedOrder]);
 
   // Remember customer name, phone & delivery location on this device for 1-tap repeat checkout
   useEffect(() => {
@@ -845,7 +855,10 @@ export default function BagCheckoutDrawer({
                   </div>
 
                   <button
-                    onClick={() => setStep('checkout')}
+                    onClick={() => {
+                      trackPixelInitiateCheckout(items, totalAmount);
+                      setStep('checkout');
+                    }}
                     className="w-full py-3.5 bg-[#EF232A] hover:bg-[#D1171E] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-all active:scale-[0.98] cursor-pointer"
                   >
                     Proceed to Delivery &amp; Payment

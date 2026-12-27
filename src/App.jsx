@@ -28,6 +28,7 @@ import SavedRackDrawer from './components/SavedRackDrawer';
 import FixedShoeboxDock from './components/FixedShoeboxDock';
 import OrderTrackerModal from './components/OrderTrackerModal';
 import SearchModal from './components/SearchModal';
+import { trackPixelAddToCart, trackPixelViewContent } from './lib/metaPixel';
 import Footer from './components/Footer';
 import { DEFAULT_SETTINGS, fetchStoreData } from './lib/supabase';
 import { updateRouteSeo } from './lib/seo';
@@ -57,6 +58,12 @@ export default function App() {
   const [activeOccasion, setActiveOccasion] = useState(null);
   const [pricingMode, setPricingMode] = useState('retail');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+
+  useEffect(() => {
+    if (quickViewProduct) {
+      trackPixelViewContent(quickViewProduct);
+    }
+  }, [quickViewProduct]);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -287,6 +294,15 @@ export default function App() {
     const qty = customQty || (isWholesale ? product.wholesale_moq || 6 : 1);
     const unit_price = isWholesale ? product.wholesale_price : product.retail_price;
     const key = `${product.slug}__${mode}__${isWholesale ? 'mixed' : size}`;
+
+    trackPixelAddToCart({
+      id: product.id || product.slug,
+      slug: product.slug,
+      name: product.name,
+      category: product.category,
+      qty,
+      unit_price,
+    });
 
     setBag((prev) => {
       const idx = prev.findIndex((x) => x.key === key);
