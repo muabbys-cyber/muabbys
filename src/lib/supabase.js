@@ -161,8 +161,13 @@ export async function saveOrderToSupabase(orderPayload, options = {}) {
         ),
       };
     }
-    // Fire-and-forget Resend email + Arkesel SMS alert (skipped when pre-saving an unpaid Paystack popup attempt)
-    if (notify) {
+    // Skip email & SMS for WhatsApp orders (owner already receives the WhatsApp message directly)
+    // and for unpaid Paystack popup pre-saves (notify: false). Corporate web quotes (CORP-*) still notify.
+    const isWhatsAppOrder =
+      String(orderPayload?.payment_method || '').toLowerCase() === 'whatsapp' &&
+      !String(orderPayload?.order_code || '').toUpperCase().startsWith('CORP-');
+
+    if (notify && !isWhatsAppOrder) {
       supabase.functions
         .invoke('notify-muabbys-order', { body: { event_type: 'new_order', order: orderPayload } })
         .catch(() => {});
