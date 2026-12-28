@@ -333,8 +333,12 @@ export default function BagCheckoutDrawer({
 
     setProcessingState({
       title: 'Opening Secure Checkout',
-      subtitle: 'Connecting safely to Paystack Ghana...',
+      subtitle: 'Saving your order & connecting safely to Paystack Ghana...',
     });
+
+    // Pre-save the full pending order (customer name, phone, address, items) before launching
+    // Paystack so webhook confirmation always finds the complete order even if the browser closes.
+    await saveOrderToSupabase(orderPayload, { notify: false });
 
     await launchPaystackCheckout({
       publicKey: settings?.paystack_public_key,

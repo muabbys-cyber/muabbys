@@ -147,7 +147,8 @@ export function generateOrderCode() {
   return `MC-${yy}${mm}${dd}-${rand}`;
 }
 
-export async function saveOrderToSupabase(orderPayload) {
+export async function saveOrderToSupabase(orderPayload, options = {}) {
+  const { notify = true } = options;
   try {
     const { error } = await supabase.from('orders').insert([orderPayload]);
     if (error) {
@@ -160,10 +161,12 @@ export async function saveOrderToSupabase(orderPayload) {
         ),
       };
     }
-    // Fire-and-forget Resend email + Arkesel SMS alert
-    supabase.functions
-      .invoke('notify-muabbys-order', { body: { event_type: 'new_order', order: orderPayload } })
-      .catch(() => {});
+    // Fire-and-forget Resend email + Arkesel SMS alert (skipped when pre-saving an unpaid Paystack popup attempt)
+    if (notify) {
+      supabase.functions
+        .invoke('notify-muabbys-order', { body: { event_type: 'new_order', order: orderPayload } })
+        .catch(() => {});
+    }
     return { ok: true };
   } catch (err) {
     reportDevError('supabase.saveOrder.catch', err, { order_code: orderPayload?.order_code });

@@ -81,24 +81,21 @@ export default async function handler(req, res) {
       'Content-Type': 'application/json',
     };
 
-    // Delegate verification directly to Muabby's Supabase Edge Functions which hold
-    // PAYSTACK_SECRET_KEY + SUPABASE_SERVICE_ROLE_KEY and verify against Paystack API.
-    const [momoCheck, verifyCheck] = await Promise.allSettled([
-      fetch(`${SUPABASE_URL}/functions/v1/paystack-momo-charge`, {
-        method: 'POST',
-        headers: fnHeaders,
-        body: JSON.stringify({ action: 'status', reference }),
-      }).then((r) => r.json().catch(() => null)),
-      fetch(`${SUPABASE_URL}/functions/v1/verify-paystack-payment`, {
-        method: 'POST',
-        headers: fnHeaders,
-        body: JSON.stringify({ reference, orderCode }),
-      }).then((r) => r.json().catch(() => null)),
-    ]);
+    // Delegate verification ONLY to `paystack-momo-charge` (`action: 'status'`).
+    // IMPORTANT: Never call `verify-paystack-payment` without `orderPayload` because it
+    // upserts on `order_code` with blank fallback values ("Customer", empty items/address)
+    // and would overwrite the customer details & products already saved on the order row.
+    // `paystack-momo-charge` verifies against Paystack API using PAYSTACK_SECRET_KEY and
+    // updates ONLY payment_status / fulfillment_status on the existing order row.
+    const momoRes = await fetch(`${SUPABASE_URL}/functions/v1/paystack-momo-charge`, {
+      method: 'POST',
+      headers: fnHeaders,
+      body: JSON.stringify({ action: 'status', reference }),
+    })
+      .then((r) => r.json().catch(() => null))
+      .catch(() => null);
 
-    const momoRes = momoCheck.status === 'fulfilled' ? momoCheck.value : null;
-    const verifyRes = verifyCheck.status === 'fulfilled' ? verifyCheck.value : null;
-    const verified = Boolean(momoRes?.paid || verifyRes?.verified);
+    const verified = Boolean(momoRes?.paid);
 
     return res.status(200).json({
       received: true,
